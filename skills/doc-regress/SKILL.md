@@ -81,6 +81,18 @@ config-driven shapes above (attribution marker → `entities`; a corrected state
 code goes in a project file `my_rules.py` exposing `RULES = [fn(ctx), ...]`, run with
 `--extra my_rules.py`, also committed with the draft.
 
+**When content is cut on purpose** (compression, a rewrite), rules that pin exact strings
+fail in batches. Judge them one by one; never turn the whole batch green at once:
+- What must stay (a load-bearing caveat, a promise to the funder, wording the author ruled
+  on) goes back into the manuscript and the rule stays as it is. In one 34-rule batch this
+  was more than a third.
+- What was cut on purpose: **the rule is not deleted**. Rewrite its condition (check the new
+  sentence instead, or turn it into a `not in` check so the old sentence cannot come back,
+  or move the anchor), with a comment line above it: date, reason, and the `ADJUDICATED.md`
+  entry.
+- Estimate the saving from a dry run on a scratch copy first, counting only the deliberate
+  cuts (`method/COMPRESSION.md`).
+
 ### 3.5 Number-heavy documents: keep a numbers ledger
 
 Papers, bids and reports state the same statistic in the text, a table and the

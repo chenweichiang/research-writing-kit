@@ -152,3 +152,28 @@ def test_numbering_gap(tmp_path):
     p.insert_image(fitz.Rect(X0, 340, X0 + 300, 460), pixmap=solid_pixmap(300, 120))
     red, _, _ = run_check(d, tmp_path)
     assert any("numbering gap: missing 2" in x for x in red), red
+
+
+def test_sparse_bar_chart_counts_as_figure(tmp_path):
+    # Gantt charts and dot plots: every bar is its own small rectangle, more than the cluster
+    # tolerance apart, so figure_regions never merges them into one figure.
+    d, p = new_doc([(X0, 400, "Figure 1. Work plan", 9), (X0, 120, "See Figure 1.", 11)])
+    sh = p.new_shape()
+    for i in range(10):
+        sh.draw_rect(fitz.Rect(X0 + 200 + 20 * i, 160 + 20 * i, X0 + 240 + 20 * i, 166 + 20 * i))
+        sh.finish(color=None, fill=(0.4, 0.4, 0.4))
+    sh.commit()
+    red, _, _ = run_check(d, tmp_path)
+    assert not any("no figure was found" in x for x in red), red
+
+
+def test_table_rules_alone_are_not_a_figure_for_caption(tmp_path):
+    # Table rules are zero-height lines; on their own they must not satisfy a figure caption.
+    d, p = new_doc([(X0, 400, "Figure 1. Missing", 9), (X0, 120, "See Figure 1.", 11)])
+    sh = p.new_shape()
+    for i in range(10):
+        sh.draw_line((X0, 160 + 20 * i), (X0 + 400, 160 + 20 * i))
+        sh.finish(color=(0, 0, 0))
+    sh.commit()
+    red, _, _ = run_check(d, tmp_path)
+    assert any("no figure was found" in x for x in red), red

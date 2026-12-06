@@ -179,3 +179,43 @@ def test_voice_lint_paper_mode(tmp_path):
     assert "Semicolon" not in r.stdout and "此一" in r.stdout
     f.write_text("本研究以訪談蒐集資料；研究者依紀錄整理，綜上所述，方式可行。\n", encoding="utf-8")
     assert run_tool("zh-tw/voice_lint.py", f, "--paper").returncode == 0
+
+
+FENCED = "\n".join([
+    "```typst",                       # 1
+    "#set page(numbering: none)",     # 2
+    "```",                            # 3 closing fence
+    "本研究將進行訪談並進行分析。",      # 4
+    "資料蒐集後進行編碼。",              # 5
+    "```",                            # 6 another fence opens
+    "#pagebreak()",                   # 7
+    "```",                            # 8
+    "最後進行討論。",                   # 9
+])
+
+
+def test_register_profile_scope_starting_inside_a_fence():
+    # --lines that starts on a closing ``` used to flip every later fence open/closed and
+    # strip the prose as code: four occurrences of the key were counted as zero.
+    R = load_tool("register/register_profile.py")
+    assert R._scope_count(FENCED, "zh", "進行", [(3, 9)]) == 4
+    assert R._scope_count(FENCED, "zh", "進行", [(2, 9)]) == 4
+    assert R._scope_count(FENCED, "zh", "進行", [(4, 7)]) == 3
+    assert R._scope_count(FENCED, "zh", "進行", [(1, 9)]) == 4
+    assert R._scope_size(FENCED, "zh", [(3, 9)]) == R._scope_size(FENCED, "zh", [(4, 5), (9, 9)])
+
+
+def test_register_profile_scope_count_skips_reference_list():
+    R = load_tool("register/register_profile.py")
+    raw = "本研究進行訪談。\n\n## 參考文獻\n\n王某（2020）。進行中的設計。設計學報。\n"
+    assert R._scope_count(raw, "zh", "進行", [(1, 5)]) == 1
+
+
+def test_register_profile_says_which_reason(zh_corpus, tmp_path):
+    short = tmp_path / "short.md"
+    short.write_text("本文以問卷蒐集資料。" * 10, encoding="utf-8")
+    r = run_tool("register/register_profile.py", short, "--lang", "zh", "--corpus", zh_corpus)
+    assert r.returncode != 0 and "Han characters of prose" in r.stderr, r.stderr
+    r = run_tool("register/register_profile.py", short, "--lang", "zh", "--corpus", tmp_path / "nope",
+                 env={"ZH_CORPUS_DIR": ""})
+    assert r.returncode != 0 and "no Chinese corpus folder" in r.stderr, r.stderr

@@ -749,6 +749,7 @@ def oa_headers(url):
 # so a dead source is visible. 404 is a plain miss: counted, never warned about.
 QUOTA_HIT = {}      # host -> count of 429
 HTTP_ERRORS = {}    # (host, status) -> count of other 4xx
+NET_ERRORS = {}     # host -> count of timeouts and network errors
 _WARNED = set()
 
 
@@ -767,8 +768,18 @@ def _jget(url, timeout=20, headers=None):
                 print("  warning: %s answered HTTP %d (request refused, not 'no results'); "
                       "this source may be out for the whole run" % (host, ex.code), file=sys.stderr)
         return {}
+    except (OSError, ValueError) as ex:
+        # Timeouts and network errors used to come back as {} like "no results", so a paper
+        # with an open copy was reported as having none. ValueError = an answer that is not JSON.
+        host = urllib.parse.urlsplit(url).netloc
+        NET_ERRORS[host] = NET_ERRORS.get(host, 0) + 1
+        _LAST_NET[host] = "%s: %s" % (type(ex).__name__, str(ex)[:80])
+        return {}
     except Exception:
         return {}
+
+
+_LAST_NET = {}      # host -> the last error text, for the summary
 
 
 def source_failure_report():
@@ -782,6 +793,10 @@ def source_failure_report():
         lines.append("Sources that answered 4xx (anything other than 404 means the source may be "
                      "out for the whole run):")
         lines += ["   - %s HTTP %d: %d" % (h, c, n) for (h, c), n in sorted(HTTP_ERRORS.items())]
+    if NET_ERRORS:
+        lines.append("Timed out or network errors (the lookup failed; it is not 'no open-access copy'). "
+                     "Rerun later:")
+        lines += ["   - %s: %d (last: %s)" % (h, n, _LAST_NET.get(h, "?")) for h, n in sorted(NET_ERRORS.items())]
     return lines
 
 
@@ -799,7 +814,7 @@ def europepmc_urls(doi):
         return []
     q = urllib.parse.quote('DOI:"%s"' % doi)
     d = _jget("https://www.ebi.ac.uk/europepmc/webservices/rest/search"
-              "?query=%s&resultType=core&format=json&pageSize=1" % q)
+              "?query=%s&resultType=core&format=json&pageSize=1" % q, timeout=45)  # core search: 13-20 s
     out = []
     for r in ((d.get("resultList") or {}).get("result") or []):
         for u in ((r.get("fullTextUrlList") or {}).get("fullTextUrl") or []):

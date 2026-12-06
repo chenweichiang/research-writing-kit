@@ -2,7 +2,7 @@
 
 [![版本](https://img.shields.io/github/v/tag/chenweichiang/research-writing-kit?label=version&sort=semver&color=blue)](https://github.com/chenweichiang/research-writing-kit/tags) [![最近更新](https://img.shields.io/github/last-commit/chenweichiang/research-writing-kit/main?label=updated&color=green)](https://github.com/chenweichiang/research-writing-kit/commits/main) [![程式 MIT](https://img.shields.io/badge/code-MIT-lightgrey)](LICENSE) [![文件 CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-lightgrey)](LICENSE-DOCS)
 
-**版本 `v1.12.0`**（2026-11-22）· 專案頁：<https://course.interaction.tw/research-writing-kit/>
+**版本 `v1.13.0`**（2026-12-06）· 專案頁：<https://course.interaction.tw/research-writing-kit/>
 
 **English → [README.en.md](README.en.md)**
 
@@ -131,7 +131,7 @@ field, language, and target journals. See `CLAUDE.md` (the installer) and `metho
 | `method/` | 方法本體十一份（英文）：`PHILOSOPHY.md`（心法）、`IRON-RULES.md`（鐵則）、`WORKFLOW.md`（Phase 0 到 8 的完整流程，含 5.5 母語潤稿）、`ARGUMENTATION.md`（論證工法，內部診斷用）、`RIGOR_PROCESS.md`（從文獻到報告的十三階段嚴謹流程）、`METHOD_DECISION.md`（研究方法決策程序與報告準則）、`METHOD_CARDS.md`（38 張研究方法分析卡，含決策索引與條件警訊）、`VERSIONING.md`（版號、CHANGELOG、交付資料夾）、`COLLABORATION.md`（合作者稿與多人計畫書）、`COMPRESSION.md`（超頁超字的壓縮程序）、`AI_DISCLOSURE.md`（各出版社生成式 AI 規定與聲明寫法）。 |
 | `skills/` | 八個 skill 範本（見下表）。 |
 | `agents/` | 五個 subagent 範本（見下表）。 |
-| `tools/` | 四十二支本機腳本＋共用模組＋輔助檔＋模板（見下表），說明在 `tools/README.md`。 |
+| `tools/` | 四十三支本機腳本＋共用模組＋輔助檔＋模板（見下表），說明在 `tools/README.md`。 |
 | `templates/` | 四份空白檔：`VOICE_PROFILE.template.md`（文風檔，信件與自述用）、`venue-notes.template.md`（投稿場域筆記）、`skeleton.template.md`（論證骨架）、`voice_rules.template.json`（聲音硬規則）。 |
 | `data/academic-vocab/` | 開放學術詞表：隨包兩份（`avl_core_words.tsv`、`acl_collocations.tsv`），第三份 `awl_families.tsv` 由 `tools/vocab/fetch_awl.py` 在你電腦上產生（授權不允許隨包）。投稿前檢查的用字層拿來當錨點，不是自動替換；授權見 `NOTICE.md`。 |
 | `examples/skeleton.example.md` | 一份填好的骨架範例，讓 Claude 有具體參照。 |
@@ -150,7 +150,7 @@ field, language, and target journals. See `CLAUDE.md` (the installer) and `metho
 | `rebuttal` | 審稿回應：拆點→裁定→落實修訂→回應信→完整性驗證 | `check_response.py`＋三份模板、`clean-reviewer` 起草裁定表、修訂段落走 Phase 5.5 母語潤稿、`de-cadencing-scholar`、（選配）`latexdiff` |
 | `doc-regress` | 抓到一次錯就寫成常駐檢查；數字帳本；死規則健檢 | `regress.py`、`dead_rule_check.py`＋兩份模板 |
 | `build-pdf` | 依場域模板排版成 PDF；第二語言稿連同回譯稿成對交付；繁中用 Typst 配方 | Typst 或 Quarto／LaTeX |
-| `submit` | 送出那一段：能不能投的就緒判讀（重讀官方頁、截止時間換成你的時區、評分交 `clean-reviewer` 不自評）、從源檔建 Word 並回轉比對、照場域的計算方式算字數、對官方範本比格式、雙盲匿名檢查、上傳包與欄位清單；送出後歸檔確認信、寫送件紀錄、更新投稿台帳、主版號加一打 tag | `deadline.py`、`docx_roundtrip.py`、`word_count.sh`（＋`wordcount_approx.py`）、`template_diff.py`、`anon_check.py`、`version_check.py`、`check_submissions.py`、`clean-reviewer` |
+| `submit` | 送出那一段：能不能投的就緒判讀（重讀官方頁、截止時間換成你的時區、評分交 `clean-reviewer` 不自評）、從源檔建 Word 並回轉比對、照場域的計算方式算字數、對官方範本比格式、雙盲匿名檢查、上傳包與欄位清單；送出後歸檔確認信、寫送件紀錄、更新投稿台帳、主版號加一打 tag | `deadline.py`、`docx_roundtrip.py`、`word_count.sh`（＋`wordcount_approx.py`）、`template_diff.py`、`anon_check.py`、`font_sizes.py`、`version_check.py`、`check_submissions.py`、`clean-reviewer` |
 
 ### 五個 subagent
 
@@ -215,6 +215,7 @@ field, language, and target journals. See `CLAUDE.md` (the installer) and `metho
 | `submit/wordcount_approx.py` | 概估字數（中日韓字元＋英文詞＋數字串），可能和 Word 差一成以上，回報時一律寫「概估」；`word_count.sh` 叫不到 Word 時用它 | 讀 `.docx` 需 `pandoc` |
 | `submit/template_diff.py` | 稿件 docx 對官方範本 docx 逐項比格式：紙張、邊界、頁首頁尾距離、預設字型（英文與東亞字型分開）、字級、行距、段前段後、首行縮排、對齊，以及稿件用了範本沒有的樣式；只比樣式定義，段落上的手動格式要目檢 | `pip install python-docx` |
 | `submit/anon_check.py` | 雙盲匿名檢查：docx 的建立者與最後修改者、追蹤修訂與註解的作者、正文與頁首頁尾裡的姓名與機構、超連結、PDF 的 Author 與 XMP、內嵌圖片與圖檔的 EXIF（作者、GPS）；「我們先前的研究」這類自我揭露另列橘色給你判斷，並列出實際檢查了哪些區域 | 圖片 EXIF 需 `exiftool`，PDF 需 `pymupdf` |
+| `submit/font_sizes.py` | 量 PDF 每種字級各占多少字、在哪幾頁；低於規定字級的每一級附例字，讓你分辨是正文、表格、參考文獻還是圖內字。官方有字級規定時，就緒判讀靠它，不只看正文 | 需 `pymupdf` |
 | `vocab/fetch_awl.py` | 從 Victoria University of Wellington 官方頁面抓 Coxhead 的 AWL 詞表，轉成 `data/academic-vocab/awl_families.tsv`（AWL 授權不得改作，所以 kit 不隨包、請你自己抓；跑一次即可） | 不用（需網路） |
 
 ---
@@ -288,7 +289,7 @@ field, language, and target journals. See `CLAUDE.md` (the installer) and `metho
 | LanguageTool＋pandoc | `lt_check.sh` 英文文法（`paper-review` 第 3 層）；pandoc 另給 `submit` 建 Word 檔與 `docx_roundtrip.py`、`wordcount_approx.py` 讀 docx | `brew install languagetool pandoc`；n-gram 資料選配，放到 `$LT_NGRAMS` |
 | poppler（`pdftotext`、`pdfinfo`） | `ai_style_diag.py` 讀 PDF、`verify-citations` 讀文獻 PDF、`inbox_ingest.py` 與 `missing_refs.py` 驗內容、`source_trace.py` 讀 PDF、`version_check.py` 查 PDF | `brew install poppler` |
 | numpy、Pillow（＋pymupdf） | `figure_a11y.py` | `pip install numpy pillow`（PDF 圖另加 `pymupdf`） |
-| pymupdf | `figure_check.py` 排好的 PDF 圖表檢查、`anon_check.py` 讀 PDF | `pip install pymupdf` |
+| pymupdf | `figure_check.py` 排好的 PDF 圖表檢查、`anon_check.py` 讀 PDF、`font_sizes.py` 量字級 | `pip install pymupdf` |
 | python-docx | `source_trace.py` 讀合作者的 Word 檔、`docx_diff.py` 比對傳回的 Word 檔、`template_diff.py` 比範本格式 | `pip install python-docx` |
 | exiftool | `anon_check.py` 查圖片 EXIF（作者、GPS）；沒裝就標「未檢查」 | `brew install exiftool` |
 | Microsoft Word（macOS） | `word_count.sh` 照 Word 的計算方式算字數；沒有就退回概估 | 你自己的 Office 授權 |

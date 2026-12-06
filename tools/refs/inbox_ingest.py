@@ -124,7 +124,7 @@ def prefilter(f, e, head):
     sur = rc.first_surname(e.get("author", ""))
     tt = rc.verify_toks(e.get("title", ""))
     ov = len([w for w in tt if w in blob]) / len(tt) if tt else 0
-    return bool((sur and sur in rc.toks(blob)) or ov >= 0.3 or not head.strip())
+    return bool((sur and rc.surname_in(sur, set(rc.toks(blob)))) or ov >= 0.3 or not head.strip())
 
 
 def match(files, missing):

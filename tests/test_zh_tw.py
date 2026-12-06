@@ -160,3 +160,35 @@ def test_zh_gloss_scan_long_and_run_is_fast(tmp_path):
     assert time.monotonic() - t < 10
     for name in ("Lave", "Wenger", "Smith", "Jones"):
         assert name not in r.stdout, f"{name} is part of a citation, not a bare English word"
+
+
+BODY = "這是一段中文正文。它有一個分號；還有一個破折號" + chr(0x2014) * 2 + "就這樣。"
+REFS = "黃某（2007）。造形研究" + chr(0x2014) * 2 + "以產品為例。設計學報；12(1)。"
+
+
+def test_md_prose_drop_refs_markdown_heading():
+    mp = load_tool("common/md_prose.py")
+    txt = BODY + "\n\n## （八）參考文獻\n\n" + REFS + "\n\n## （九）附件\n\n附件正文。\n"
+    out = mp.strip_markup(txt, drop_refs=True)
+    assert "造形研究" not in out and "附件正文" in out and "就這樣" in out
+    assert "造形研究" in mp.strip_markup(txt)          # off by default (English side keeps it)
+    masked = mp.mask_nonprose(txt, refs=True)
+    assert masked.count("\n") == txt.count("\n") and "造形研究" not in masked and "附件正文" in masked
+
+
+def test_md_prose_drop_refs_plain_text_heading():
+    # Corpus papers converted from PDF are plain .txt: the heading is a bare line, not "## ...".
+    mp = load_tool("common/md_prose.py")
+    txt = BODY + "\n\n參考文獻\n" + REFS + "\nSmith, J. (2020). Title. Journal.\n\n附錄一\n附錄正文。\n"
+    out = mp.strip_markup(txt, drop_refs=True)
+    assert "造形研究" not in out and "Smith" not in out and "附錄正文" in out and "就這樣" in out
+    # a sentence that merely mentions the word is not a heading
+    txt2 = BODY + "\n本研究的參考文獻整理於附錄。\n" + BODY + "\n"
+    assert mp.strip_markup(txt2, drop_refs=True).count("就這樣") == 2
+
+
+def test_zh_ai_style_extract_drops_reference_list(tmp_path):
+    zs = load_tool("zh-tw/zh_ai_style.py")
+    f = tmp_path / "d.md"
+    f.write_text(BODY + "\n\n## 參考文獻\n\n" + REFS + "\n", encoding="utf-8")
+    assert "造形研究" not in zs.extract(f)

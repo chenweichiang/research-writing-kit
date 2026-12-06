@@ -122,7 +122,8 @@ def extract(path: Path) -> str:
     #    fences / image links / brackets and missing HTML comments, frontmatter, tables,
     #    headings and emphasis markers is the mistake this shares with the English tool —
     #    see that module's docstring for the measured damage on real drafts.
-    return strip_markup(txt, tex=path.suffix.lower() == ".tex")
+    # The reference list is dropped on both sides (draft here, corpus in corpus_baseline).
+    return strip_markup(txt, tex=path.suffix.lower() == ".tex", drop_refs=True)
 
 
 def profile(text: str):
@@ -220,7 +221,7 @@ def corpus_baseline(corpus_dir: Path, rebuild=False):
     if len(files) < 30:
         return None
     cache = corpus_dir / ".zh_style_baseline.json"
-    key = hashlib.md5("\n".join(f.name for f in files).encode()).hexdigest()
+    key = hashlib.md5(("\n".join(f.name for f in files) + "|refs-dropped").encode()).hexdigest()
     if not rebuild and cache.exists():
         try:
             c = json.loads(cache.read_text(encoding="utf-8"))
@@ -232,7 +233,7 @@ def corpus_baseline(corpus_dir: Path, rebuild=False):
     words = {w: [] for w in AI_WORDS}
     n_used = 0
     for f in files:
-        t = strip_markup(f.read_text(encoding="utf-8", errors="ignore"))
+        t = strip_markup(f.read_text(encoding="utf-8", errors="ignore"), drop_refs=True)
         pr = profile(t)
         if not pr:
             continue

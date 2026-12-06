@@ -138,7 +138,7 @@ def extract(path: Path) -> str:
     if suf in (".pdf", ".docx"):
         import zh_ai_style
         return zh_ai_style.extract(path)
-    return strip_markup(path.read_text(encoding="utf-8", errors="ignore"), tex=suf == ".tex")
+    return strip_markup(path.read_text(encoding="utf-8", errors="ignore"), tex=suf == ".tex", drop_refs=True)
 
 
 def prose(text: str) -> str:
@@ -203,7 +203,7 @@ def baseline(corpus: Path, rebuild=False):
     files = corpus_files(corpus)
     if len(files) < MIN_DOCS:
         return None
-    sig = json.dumps(FEATURES, ensure_ascii=False) + "|".join(k for k, _ in SENT_KEYS) + QUOTES
+    sig = json.dumps(FEATURES, ensure_ascii=False) + "|".join(k for k, _ in SENT_KEYS) + QUOTES + "|refs-dropped"
     key = hashlib.md5(("\n".join(f"{r}\t{v}" for r, v, _ in files) + sig).encode()).hexdigest()
     cache = corpus / CACHE_NAME
     if not rebuild and cache.exists():
@@ -215,7 +215,7 @@ def baseline(corpus: Path, rebuild=False):
             pass
     docs = []
     for rel, venue, f in files:
-        v = measure(strip_markup(f.read_text(encoding="utf-8", errors="ignore")))
+        v = measure(strip_markup(f.read_text(encoding="utf-8", errors="ignore"), drop_refs=True))
         if v:
             docs.append({"file": rel, "venue": venue, "v": v})
     if len(docs) < MIN_DOCS:

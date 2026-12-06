@@ -489,3 +489,51 @@ def test_missing_refs_checks_pdfs_already_present(tmp_path):
     assert (pdfdir / "wrong2019.pdf").exists(), "flag only, never move or delete"
     r = run_tool("refs/missing_refs.py", "--bib", bib, "--pdfdir", pdfdir, "--no-check-present", home=tmp_path)
     assert "[wrong2019]" not in r.stdout
+
+
+def test_chinese_title_and_author_match_library(tmp_path):
+    # Tokens used to be a-z0-9 only, so Chinese titles and names vanished and a Chinese paper
+    # already in the library could never match.
+    rc = _rc()
+    lib = tmp_path / "lib"
+    lib.mkdir()
+    (lib / "王小明 2020 - 互動裝置的設計研究.pdf").write_bytes(b"%PDF-x")
+    (lib / "王 2018 - 公共空間的聲音地景.pdf").write_bytes(b"%PDF-x")
+    e1 = {"key": "w20", "author": "王小明", "title": "互動裝置的設計研究", "year": "2020"}
+    e2 = {"key": "w18", "author": "王大同 and 李四", "title": "公共空間的聲音地景", "year": "2018"}
+    e3 = {"key": "c20", "author": "陳一", "title": "互動裝置的設計研究", "year": "2020"}
+    library = rc.load_library(lib)
+    assert rc.library_match(e1, library)[0] == "confident"
+    assert rc.library_match(e2, library)[0] == "confident"
+    assert rc.library_match(e3, library)[0] == "none"      # surname gate still holds
+
+
+def test_latex_accents_in_title_are_decoded(tmp_path):
+    rc = _rc()
+    lib = tmp_path / "lib"
+    lib.mkdir()
+    (lib / "Lopez 2019 - Cafe culture and uber design.pdf").write_bytes(b"%PDF-x")
+    e = {"key": "l19", "author": "L{\\'o}pez, Ana", "title": "Caf{\\'e} culture and {\\\"u}ber design",
+         "year": "2019"}
+    library = rc.load_library(lib)
+    assert rc.title_sim(e["title"], library[0]) == 1.0       # was 0.5: {\'e} split "caf" from "e"
+    assert rc.library_match(e, library)[0] == "confident"
+
+
+def test_software_and_datasets_are_not_listed_missing(tmp_path):
+    bib = tmp_path / "refs.bib"
+    bib.write_text(BIB + "\n@software{tool2024, author={Lab, Some}, title={Analysis Toolkit}, year={2024}}\n"
+                   "@dataset{data2023, author={Ng, Ada}, title={Survey Responses}, year={2023}}\n"
+                   "@book{nobook2001, author={Kim, Lee}, title={A Book Without ISBN}, year={2001}}\n",
+                   encoding="utf-8")
+    pdfdir = tmp_path / "refs-pdf"
+    r = run_tool("refs/missing_refs.py", "--bib", bib, "--pdfdir", pdfdir, "--no-check-present",
+                 home=tmp_path)
+    assert r.returncode == 0, r.stderr
+    rows = list(csv.DictReader(open(pdfdir / "_missing.tsv", encoding="utf-8"), delimiter="\t"))
+    keys = {x["key"] for x in rows}
+    assert "tool2024" not in keys and "data2023" not in keys and "nobook2001" in keys
+    assert "tool2024" in r.stdout and "no full text needed" in r.stdout
+    md = (pdfdir / "_missing.md").read_text(encoding="utf-8")
+    books = md.split("## Books")[1].split("##")[0]
+    assert "A Book Without ISBN" in books and "ISBN  " not in books

@@ -51,6 +51,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import refs_common as rc  # noqa: E402
 
 
+# Entry types with no full text to download: listing them only sends you looking for a PDF
+# that does not exist (a @software entry once turned up in the list).
+NO_FULLTEXT_TYPES = {"software", "dataset", "online", "electronic", "www"}
+
+
 def classify(missing, library):
     """Split missing entries into (confident, ambiguous, todo) using the library gates."""
     confident, ambiguous, todo = [], [], []
@@ -68,7 +73,7 @@ def classify(missing, library):
 def group_of(e):
     if e.get("doi"):
         return "doi"
-    if e.get("isbn"):
+    if e.get("isbn") or e.get("type") == "book":
         return "isbn"
     if e.get("url"):
         return "url"
@@ -99,7 +104,7 @@ def write_outputs(pdfdir, todo):
             w.writerow([e["key"], e.get("type", ""), rc.author_year(e), rc.delatex(e.get("title", "")),
                         e.get("doi", ""), e.get("isbn", ""), e.get("url", "")])
     md = os.path.join(pdfdir, "_missing.md")
-    heads = {"doi": "With a DOI", "isbn": "Books (ISBN)", "url": "With a URL only",
+    heads = {"doi": "With a DOI", "isbn": "Books (ISBN where known; otherwise search by title)", "url": "With a URL only",
              "none": "No DOI, ISBN or URL (search by title)"}
     with open(md, "w", encoding="utf-8") as f:
         f.write("# Full texts still to download (%d)\n\n" % len(todo))
@@ -111,7 +116,7 @@ def write_outputs(pdfdir, todo):
             f.write("## %s (%d)\n\n" % (heads[g], len(groups[g])))
             for i, e in enumerate(groups[g], 1):
                 ident = {"doi": "https://doi.org/%s" % e.get("doi", ""),
-                         "isbn": "ISBN %s" % e.get("isbn", ""),
+                         "isbn": "ISBN %s" % e["isbn"] if e.get("isbn") else "",
                          "url": e.get("url", ""), "none": ""}[g]
                 f.write("%d. %s, \"%s\" %s\n" % (i, rc.author_year(e), rc.delatex(e.get("title", "")),
                                                  ident))
@@ -143,6 +148,11 @@ def main():
     entries = rc.parse_bib(a.bib)
     have, present_amb = rc.present_keys(entries, a.pdfdir)
     missing = [e for e in entries if e["key"] not in have]
+    no_ft = [e for e in missing if e.get("type", "").lower() in NO_FULLTEXT_TYPES]
+    missing = [e for e in missing if e.get("type", "").lower() not in NO_FULLTEXT_TYPES]
+    if no_ft:
+        print("Software, datasets and web pages (no full text needed): "
+              + ", ".join(e["key"] for e in no_ft))
 
     library = []
     if not a.library:
@@ -161,9 +171,9 @@ def main():
             print("   [%s] %s" % (k, " | ".join(names)))
         print()
 
-    print("bib %d entries | PDF present %d | missing %d | library match %d | library ambiguous %d "
-          "| to download by hand %d\n" % (len(entries), len(have), len(missing), len(confident),
-                                          len(ambiguous), len(todo)))
+    print("bib %d entries | PDF present %d | no full text needed %d | missing %d | library match %d "
+          "| library ambiguous %d | to download by hand %d\n"
+          % (len(entries), len(have), len(no_ft), len(missing), len(confident), len(ambiguous), len(todo)))
 
     if confident:
         if a.apply:

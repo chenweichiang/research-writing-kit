@@ -207,6 +207,24 @@ def figure_regions(page):
     return regs
 
 
+def sparse_region(page, cap_rect, reach=450, min_shapes=5):
+    """Sparse charts (Gantt charts, dot plots): every bar is its own small rectangle, further
+    apart than the cluster tolerance, so figure_regions never merges them. Used only when no
+    figure was found near a caption: at least min_shapes drawings with area (width and height
+    over 1 pt) within reach pt above or below the caption are merged into one figure region.
+    Table rules are zero-height or zero-width lines and do not count (a work-plan chart was
+    once reported as "caption but no figure")."""
+    band = fitz.Rect(0, cap_rect.y0 - reach, page.rect.width, cap_rect.y1 + reach)
+    shapes = [r for r in visible_drawings(page)
+              if r.width > 1 and r.height > 1 and r.width < page.rect.width * 0.98 and band.intersects(r)]
+    if len(shapes) < min_shapes:
+        return None
+    u = fitz.Rect(shapes[0])
+    for r in shapes[1:]:
+        u |= r
+    return u if u.width > 60 and u.height > 40 else None
+
+
 def check(pdf, out=None, min_pt=6.0, min_dpi=200):
     doc = fitz.open(pdf)
     red, warn, caps, refs, crops = [], [], {}, {}, []
@@ -234,6 +252,11 @@ def check(pdf, out=None, min_pt=6.0, min_dpi=200):
             if kind != "圖":
                 continue
             near = regs or (ln["bbox"].y0 < page.rect.height / 3 and pno > 0 and figure_regions(doc[pno - 1]))
+            if not near:
+                sp = sparse_region(page, ln["bbox"])
+                if sp is not None:
+                    regs.append((sp, "vector", {}))
+                    near = True
             if not near:
                 red.append(f"p.{pno + 1} \"{ln['text'][:20]}\" has a figure caption but no figure was found nearby (neither raster nor vector)")
         for r, kind, info in regs:

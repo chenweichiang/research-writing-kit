@@ -61,6 +61,12 @@ Give the author one table and compress against it:
   evenly.
 - Some sections should **grow** (heavily weighted, currently squeezed). Compression is
   reallocation, not only deletion.
+- **Separate the required content before judging proportions.** Before concluding that
+  one section is "too long" relative to another, count instrument texts, the ethics
+  section and fields the template requires on their own. In one proposal the research
+  design looked like 37 % of the text and longer than the teaching design; with the
+  instruments (about 3,200 characters) and ethics (about 1,500) set aside, its own text
+  was the shorter of the two, and the diagnosis was withdrawn.
 
 ## 3. Cut by level of impact (light first; use up a level before the next)
 
@@ -97,6 +103,15 @@ One row per cut; the whole table goes to the author with the delivery:
 | 2 | Table 6 | whole table moved to supplement S-15, one sentence left | 2 | 0.6 pp | 0.7 pp |
 
 "Saved" is measured on the rebuilt file, in actual lines or pages, never estimated.
+
+**Dry-run the regression gate before estimating a saving.** If the project has a
+regression suite (`skills/doc-regress`), apply the candidate cuts to a scratch copy and run
+it once. Go through every failing rule: what must stay (a load-bearing caveat, a promise to
+the funder, wording the author ruled on) goes back in; only what is cut on purpose counts
+towards the saving. In one proposal a word-count estimate promised about 1.8 pages; the dry
+run failed 34 rules, 13 cuts had to be undone, and the real saving was about 590
+characters. For the cuts that stay, the rule is rewritten, not deleted (see
+`skills/doc-regress`).
 
 ## 5. Rebuild and verify
 

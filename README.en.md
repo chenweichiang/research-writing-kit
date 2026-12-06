@@ -2,7 +2,7 @@
 
 [![version](https://img.shields.io/github/v/tag/chenweichiang/research-writing-kit?label=version&sort=semver&color=blue)](https://github.com/chenweichiang/research-writing-kit/tags) [![updated](https://img.shields.io/github/last-commit/chenweichiang/research-writing-kit/main?label=updated&color=green)](https://github.com/chenweichiang/research-writing-kit/commits/main) [![code MIT](https://img.shields.io/badge/code-MIT-lightgrey)](LICENSE) [![docs CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-lightgrey)](LICENSE-DOCS)
 
-**Version `v1.12.0`** (2026-11-22) · Project page: <https://course.interaction.tw/research-writing-kit/en/>
+**Version `v1.13.0`** (2026-12-06) · Project page: <https://course.interaction.tw/research-writing-kit/en/>
 
 **中文版 → [README.md](README.md)**
 
@@ -135,7 +135,7 @@ Open Claude Code in the folder where your paper lives and say what you want in o
 | `method/` | The method itself, eleven files: `PHILOSOPHY.md` (mindset), `IRON-RULES.md` (the non-negotiables), `WORKFLOW.md` (the full pipeline, Phase 0 to 8, including 5.5 native polish), `ARGUMENTATION.md` (argument moves, used as an internal diagnostic), `RIGOR_PROCESS.md` (a thirteen-stage rigorous process from literature to reporting), `METHOD_DECISION.md` (the method-decision procedure and reporting guidelines), `METHOD_CARDS.md` (38 research-method cards with a decision index and condition-triggered warnings), `VERSIONING.md` (version numbers, changelog, delivery folders), `COLLABORATION.md` (co-authored manuscripts and multi-team proposals), `COMPRESSION.md` (cutting to a page or word limit), `AI_DISCLOSURE.md` (publishers' generative-AI rules and how to write the statement). |
 | `skills/` | Eight skill templates (table below). |
 | `agents/` | Five subagent templates (table below). |
-| `tools/` | Forty-two local scripts plus shared modules, helper files and templates (table below); documented in `tools/README.md`. |
+| `tools/` | Forty-three local scripts plus shared modules, helper files and templates (table below); documented in `tools/README.md`. |
 | `templates/` | Four blank files: `VOICE_PROFILE.template.md` (voice profile, for letters and statements), `venue-notes.template.md` (venue notes), `skeleton.template.md` (argument skeleton), `voice_rules.template.json` (hard voice rules). |
 | `data/academic-vocab/` | Two open academic word lists shipped with the kit (`avl_core_words.tsv`, `acl_collocations.tsv`); the third, `awl_families.tsv`, is generated on your machine by `tools/vocab/fetch_awl.py`. The wording layer of the pre-submission check uses them as anchors; it never replaces words automatically. Licences in `NOTICE.md`. |
 | `examples/skeleton.example.md` | A filled-in skeleton so Claude has a concrete reference. |
@@ -154,7 +154,7 @@ Once installed, each one triggers either by saying what you want or by typing `/
 | `rebuttal` | Response to reviewers: split the points → decide each → carry out the revisions → response letter → completeness check | `check_response.py` plus three templates, `clean-reviewer` drafts the verdict table, revised passages go through Phase 5.5 native polish, `de-cadencing-scholar`, (optional) `latexdiff` |
 | `doc-regress` | Turns a caught mistake into a standing check; numbers ledger; dead-rule health check | `regress.py`, `dead_rule_check.py` plus two templates |
 | `build-pdf` | Typesets a PDF in the venue's template; a second-language draft is delivered together with its back-translation; Traditional Chinese uses a Typst recipe | Typst, or Quarto / LaTeX |
-| `submit` | The last mile: a readiness verdict (re-read the official page, convert the deadline to your timezone, scoring by `clean-reviewer`, never self-scored), building the Word file from source and comparing it back, counting words the venue's way, a format diff against the official template, a double-blind anonymization check, the upload package and field list; after sending, the confirmation e-mail, the submission record, the ledger and a major version bump with a tag | `deadline.py`, `docx_roundtrip.py`, `word_count.sh` (plus `wordcount_approx.py`), `template_diff.py`, `anon_check.py`, `version_check.py`, `check_submissions.py`, `clean-reviewer` |
+| `submit` | The last mile: a readiness verdict (re-read the official page, convert the deadline to your timezone, scoring by `clean-reviewer`, never self-scored), building the Word file from source and comparing it back, counting words the venue's way, a format diff against the official template, a double-blind anonymization check, the upload package and field list; after sending, the confirmation e-mail, the submission record, the ledger and a major version bump with a tag | `deadline.py`, `docx_roundtrip.py`, `word_count.sh` (plus `wordcount_approx.py`), `template_diff.py`, `anon_check.py`, `font_sizes.py`, `version_check.py`, `check_submissions.py`, `clean-reviewer` |
 
 ### The five subagents
 
@@ -219,6 +219,7 @@ Once installed, each one triggers either by saying what you want or by typing `/
 | `submit/wordcount_approx.py` | Approximate count (CJK characters + Latin words + digit runs); can differ from Word by ten percent or more, so it is always reported as approximate. `word_count.sh` uses it when Word is not available | reading `.docx` needs `pandoc` |
 | `submit/template_diff.py` | Compares a manuscript docx with the official template docx, property by property: paper size, margins, header and footer distance, default fonts (Latin and East Asian separately), size, line spacing, space before and after, first-line indent, alignment, and styles the manuscript uses that the template lacks. Compares style definitions only; formatting set by hand on paragraphs needs a visual check | `pip install python-docx` |
 | `submit/anon_check.py` | Double-blind anonymization check: the docx creator and last-modified-by, authors of tracked changes and comments, names and affiliations in the body, headers and footers, hyperlinks, PDF Author and XMP, and the EXIF (author, GPS) of embedded images and image files. Self-disclosure such as "our previous work" is listed in orange for you to judge, and it lists the areas it actually checked | image EXIF needs `exiftool`, PDFs need `pymupdf` |
+| `submit/font_sizes.py` | How much of a PDF's text is set at each font size and on which pages; every size below the required minimum comes with sample text, so you can tell body text from tables, the reference list and text inside figures. The readiness verdict uses it whenever the venue sets a minimum size, instead of judging from the body text alone | needs `pymupdf` |
 | `vocab/fetch_awl.py` | Downloads Coxhead's AWL from the official VUW pages and writes `awl_families.tsv` locally; the list is not shipped because of its ND (no-derivatives) term | none (needs internet) |
 
 ---
@@ -292,7 +293,7 @@ The Python packages below can be installed with `pip install`, or, with [uv](htt
 | LanguageTool plus pandoc | `lt_check.sh` English grammar (`paper-review` layer 3); pandoc also builds the Word file in `submit` and lets `docx_roundtrip.py` and `wordcount_approx.py` read docx | `brew install languagetool pandoc`; n-gram data is optional, put it in `$LT_NGRAMS` |
 | poppler (`pdftotext`, `pdfinfo`) | `ai_style_diag.py` reading PDFs; `verify-citations` reading reference PDFs; content checks in `missing_refs.py` and `inbox_ingest.py`; `source_trace.py` reading PDFs; `version_check.py` | `brew install poppler` |
 | numpy, Pillow (plus pymupdf) | `figure_a11y.py` | `pip install numpy pillow` (add `pymupdf` for PDF figures) |
-| pymupdf | `figure_check.py`, figures in the typeset PDF; `anon_check.py` reading PDFs | `pip install pymupdf` |
+| pymupdf | `figure_check.py`, figures in the typeset PDF; `anon_check.py` reading PDFs; `font_sizes.py` measuring font sizes | `pip install pymupdf` |
 | python-docx | `source_trace.py` reading a co-author's Word file, `docx_diff.py` comparing a returned Word file, `template_diff.py` comparing against the template | `pip install python-docx` |
 | exiftool | `anon_check.py` reading image EXIF (author, GPS); without it those areas are reported as not checked | `brew install exiftool` |
 | Microsoft Word (macOS) | `word_count.sh` counting words the way Word does; without it the count is approximate | your own Office licence |

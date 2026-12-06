@@ -28,7 +28,7 @@ import re
 __all__ = ["strip_markup", "mask_nonprose"]
 
 
-def mask_nonprose(txt: str, *, layout: bool = False) -> str:
+def mask_nonprose(txt: str, *, layout: bool = False, refs: bool = False) -> str:
     """把「不進交付版」的內容換成等長空白,保留行數與行內位移。
 
     給逐行報行號的工具用(`zh_localize` / `zh_term_check` / `voice_lint`):
@@ -53,12 +53,64 @@ def mask_nonprose(txt: str, *, layout: bool = False) -> str:
     if layout:
         txt = re.sub(r"\A\s*---\n.*?\n---[ \t]*(?=\n)", blank, txt, flags=re.S)
         txt = re.sub(r"(?m)^[ \t]*\|[\s:|-]+\|[ \t]*$", blank, txt)
+    # refs=True: the reference list becomes empty lines, line count unchanged. Titles there are
+    # quoted as published; their dashes and semicolons cannot be edited, so flagging them only
+    # leaves a gate permanently red.
+    if refs:
+        txt = "\n".join(ln if k else "" for ln, k in _drop_refs_lines(txt.split("\n")))
     return txt
 
 
+_REFS_HEAD = re.compile(r"參考文獻|參考書目|引用文獻|References|Bibliography|Works Cited", re.I)
+# A bare-line heading in plain text (corpus papers converted from PDF): optional numbering, then
+# the heading word and nothing else. A sentence that merely mentions the word does not match.
+_NUM = r"(?:[（(]?[一二三四五六七八九十\dIVXivx]+[）)、.．]?\s*)?"
+_PLAIN_REFS = re.compile(r"\s*" + _NUM + r"(?:參考文獻|參考書目|引用文獻|References|Bibliography|Works Cited)\s*[:：]?\s*$", re.I)
+_PLAIN_END = re.compile(r"\s*" + _NUM + r"(?:附錄|附件|Appendix|Appendices)[\sA-Za-z\d一二三四五六七八九十:：.．]{0,12}$", re.I)
+
+
+def _drop_refs_lines(lines):
+    """Mark each line kept (True) or inside the reference list (False).
+
+    Markdown: from a heading that names the reference list to the next heading of the same or
+    a higher level. Plain text: from a bare-line heading to the next bare appendix heading or
+    markdown heading, otherwise to the end. Sections after the list (appendices) are kept."""
+    out, skip_lv = [], None          # skip_lv: markdown level, 0 = plain-text section, None = keeping
+    for ln in lines:
+        m = re.match(r"\s*(#{1,6})\s+(.*)", ln)
+        if m:
+            lv = len(m.group(1))
+            if skip_lv is not None and (skip_lv == 0 or lv <= skip_lv) and not _REFS_HEAD.search(m.group(2)):
+                skip_lv = None
+            elif skip_lv is None and _REFS_HEAD.search(m.group(2)):
+                out.append((ln, False))
+                skip_lv = lv
+                continue
+        elif skip_lv is None and _PLAIN_REFS.fullmatch(ln):
+            out.append((ln, False))
+            skip_lv = 0
+            continue
+        elif skip_lv == 0 and _PLAIN_END.fullmatch(ln):
+            skip_lv = None
+        out.append((ln, skip_lv is None))
+    return out
+
+
+def _drop_refs(txt: str) -> str:
+    """Drop the reference list (see _drop_refs_lines). Chinese tools turn this on for both the
+    draft and the corpus: titles quoted in the reference list carry their own dashes and
+    semicolons, and measuring them on one side only makes the comparison lopsided (a draft's
+    dash rate once sat at p96 for three versions, all of it from the reference list). The
+    English tools leave it off."""
+    return "\n".join(ln for ln, k in _drop_refs_lines(txt.split("\n")) if k)
+
+
 def strip_markup(txt: str, *, tex: bool = False, drop_tables: bool = True,
-                 drop_headings: bool = True, cite_placeholder: str = "[CITES]") -> str:
+                 drop_headings: bool = True, cite_placeholder: str = "[CITES]",
+                 drop_refs: bool = False) -> str:
     """回傳只剩散文的文字。各步驟為何存在見模組 docstring。"""
+    if drop_refs:
+        txt = _drop_refs(txt)
     if tex:
         txt = re.sub(r"(?m)%.*$", "", txt)
         txt = re.sub(r"\\[a-zA-Z]+\*?(\[[^\]]*\])?(\{[^}]*\})?", " ", txt)

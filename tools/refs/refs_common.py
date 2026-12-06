@@ -61,13 +61,27 @@ def strip_accents(s):
     return "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
 
 
+_CJK = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]+")
+
+
+def is_cjk_tok(t):
+    return bool(_CJK.fullmatch(t))
+
+
 def toks(s):
-    """Accent-folded lowercase alphanumeric tokens (no stop-word filter)."""
-    return [t for t in re.split(r"[^a-z0-9]+", strip_accents(s).lower()) if t]
+    """Accent-folded lowercase alphanumeric tokens (no stop-word filter). BibTeX escapes are
+    undone first ({\\'e} used to split "Caf" from "e"). Each run of Han characters becomes
+    overlapping two-character tokens (a run of one or two stays whole): with a-z0-9 alone,
+    Chinese titles and names vanished and a Chinese paper could never match."""
+    s = strip_accents(delatex(s or "")).lower()
+    out = [t for t in re.split(r"[^a-z0-9]+", s) if t]
+    for run in _CJK.findall(s):
+        out += [run] if len(run) < 3 else [run[i:i + 2] for i in range(len(run) - 1)]
+    return out
 
 
 def content_toks(s):
-    return [t for t in toks(s) if t not in STOP_LIB and len(t) >= 3]
+    return [t for t in toks(s) if is_cjk_tok(t) or (t not in STOP_LIB and len(t) >= 3)]
 
 
 def verify_toks(s):
@@ -119,8 +133,19 @@ def first_surname(author):
         return ""
     sur = surname(author)
     sur = re.sub(r"\(.*?\)", "", sur)
+    m = _CJK.search(sur)
+    if m:                        # a Chinese name stays whole: the family name is its first character
+        return m.group(0)
     t = toks(sur)
     return t[0] if t else ""
+
+
+def surname_in(sur, ftoks):
+    """Is the first-author surname in a file name's tokens? A Chinese name matches on its family
+    name (first character), so `王 2018` and `王小明 2018` both count for 王小明."""
+    if sur and is_cjk_tok(sur):
+        return any(t[0] == sur[0] for t in ftoks if is_cjk_tok(t))
+    return sur in ftoks
 
 
 def clean_title(t):
@@ -288,7 +313,7 @@ def title_sim(bib_title, lib):
     ft = lib["ftoks"]
     inter = bt & ft
     recall = len(inter) / len(bt)
-    ft_content = {t for t in ft if t not in STOP_LIB and len(t) >= 3}
+    ft_content = {t for t in ft if is_cjk_tok(t) or (t not in STOP_LIB and len(t) >= 3)}
     precision = len(inter) / max(1, len(ft_content))
     seq = difflib.SequenceMatcher(None, " ".join(sorted(bt)), " ".join(sorted(ft_content))).ratio()
     return max(recall, 0.6 * precision + 0.4 * recall, seq)
@@ -303,7 +328,7 @@ def library_match(e, library, th=TITLE_GATE):
     for L in library:
         if yr and yr not in L["fyears"]:
             continue
-        if sur and sur not in L["ftoks"]:
+        if sur and not surname_in(sur, L["ftoks"]):
             continue
         s = title_sim(e.get("title", ""), L)
         if s >= th:

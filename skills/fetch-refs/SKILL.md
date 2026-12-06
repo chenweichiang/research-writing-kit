@@ -101,6 +101,13 @@ It layers three ways of getting a file: open-access resolvers (incl. **Europe PM
 CORE, OpenAIRE**, which the usual four miss), then a browser-like HTTP client,
 then **your own Chrome on a persistent profile**, using your own access.
 
+At the end of a run it lists sources that hit a quota (429), refused requests (4xx) or
+**timed out or failed on the network**. The items those sources should have covered are
+"lookup failed", not "no open-access copy": rerun later before handing the entry to the
+author. (A timeout used to read as "no results": Europe PMC's search answers in 13 to
+20 seconds, the timeout was 20, and papers with an open copy were reported as missing. It
+now gets 45 seconds.)
+
 🔴 **No DOI is not "unobtainable".** Bib entries without a `doi` field used to be
 skipped before any source was tried, and arXiv preprints, whose bib carries only an
 `eprint`, are exactly that case (measured: 13 of 24 entries in one bib, all freely
@@ -208,6 +215,9 @@ python3 tools/refs/missing_refs.py --bib references.bib --pdfdir refs-pdf --libr
 #    writes refs-pdf/_missing.md (for the author: doi.org links, URLs, ISBNs) and _missing.tsv
 #    also content-checks the PDFs already in refs-pdf/ (rule 3a): doubtful ones are listed on screen and in
 #    refs-pdf/_check_present.md, never moved; --no-check-present skips it
+#    @software / @dataset / @online entries are listed as "no full text needed", not as missing;
+#    Chinese titles and names are matched (two-character tokens), and BibTeX accents are decoded first
+#    ({\'e} → e), so a Chinese or accented title in the library is no longer reported missing
 
 # 2) after the author has downloaded them (default: ~/Downloads, last 72 hours; preview first, no --apply)
 python3 tools/refs/inbox_ingest.py --bib references.bib --pdfdir refs-pdf

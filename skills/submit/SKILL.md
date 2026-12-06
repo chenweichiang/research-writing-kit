@@ -76,7 +76,7 @@ which degrade with a clear message instead of failing silently:
 
    | Section | Content |
    |---|---|
-   | **Hard requirements, one by one** | Every rule on the official page (word count, pages, format, file types, anonymization, declarations, attachments): meets / does not meet / could not find, with the measured value and how it was measured |
+   | **Hard requirements, one by one** | Every rule on the official page (word count, pages, format, file types, anonymization, declarations, attachments): meets / does not meet / could not find, with the measured value and how it was measured. Where a minimum font size is set, measure the PDF with `python3 tools/submit/font_sizes.py manuscript.pdf --min <pt> --skip-first <cover pages>`: tables, captions, the reference list and text inside figures all count. If anything is below the minimum, do not write "meets"; list the elements and their share for the author to decide (one proposal was judged compliant from the body text alone while over a third of its characters were under 12 pt). *Lite:* say the sizes were not measured |
    | **Blockers** | What prevents submission if not fixed (over the limit, anonymity leak, missing mandatory declaration, template mismatch); write "none" if none |
    | **Only the author can do** | Signatures, payment, system fields, co-author consent, ethics approval number, membership proof ... itemized |
    | **Timeline** | Deadline (original timezone and the author's), suggested submit time, how long each item takes, by when the author must reply |

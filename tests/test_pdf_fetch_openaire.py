@@ -212,3 +212,33 @@ def test_jget_counts_429_and_4xx_instead_of_hiding_them(monkeypatch, capsys):
     assert err.count("HTTP 422") == 1 and "HTTP 404" not in err   # warned once; 404 is a plain miss
     report = "\n".join(pf.source_failure_report())
     assert "429" in report and "HTTP 422: 2" in report
+
+
+def test_jget_counts_timeouts_and_network_errors(monkeypatch):
+    # A timeout used to come back as {} like "no results": Europe PMC's core search takes 13-20 s,
+    # the timeout was 20 s, and a paper with an open copy was reported as having none.
+    import socket
+    pf = load_tool("refs/pdf_fetch.py")
+    monkeypatch.setattr(pf, "QUOTA_HIT", {})
+    monkeypatch.setattr(pf, "HTTP_ERRORS", {})
+    monkeypatch.setattr(pf, "NET_ERRORS", {})
+
+    def slow(req, timeout=None):
+        raise socket.timeout("timed out")
+    monkeypatch.setattr(pf.urllib.request, "urlopen", slow)
+    assert pf._jget("https://www.ebi.ac.uk/europepmc/x") == {}
+    assert pf.NET_ERRORS == {"www.ebi.ac.uk": 1}
+    report = "\n".join(pf.source_failure_report())
+    assert "www.ebi.ac.uk" in report and "timed out" in report.lower()
+
+
+def test_europe_pmc_gets_a_longer_timeout(monkeypatch):
+    pf = load_tool("refs/pdf_fetch.py")
+    seen = {}
+
+    def fake_jget(url, timeout=20, headers=None):
+        seen["timeout"] = timeout
+        return {}
+    monkeypatch.setattr(pf, "_jget", fake_jget)
+    pf.europepmc_urls("10.1000/x")
+    assert seen["timeout"] >= 45

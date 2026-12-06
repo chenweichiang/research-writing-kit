@@ -263,7 +263,8 @@ def measure_zh(raw, corpus, venue=None, tex=False):
     corpus = Z.corpus_from_env(corpus)
     if not corpus or not corpus.is_dir():
         return None
-    p = Z.profile(strip_markup(raw, tex=tex), corpus, venue)
+    # The reference list is dropped here and in zh_register's corpus baseline alike.
+    p = Z.profile(strip_markup(raw, tex=tex, drop_refs=True), corpus, venue)
     if not p:
         return None
     feats = {}
@@ -400,7 +401,42 @@ def _lines_arg(s):
 
 
 def _scope_text(raw, lines):
-    return "\n".join(ln for i, ln in enumerate(raw.split("\n"), 1) if any(a <= i <= b for a, b in lines))
+    """The lines inside the range. The ``` fence state is tracked from the top of the file, and
+    fence lines and fenced content become empty lines. Slicing first and stripping fences
+    afterwards breaks when the range starts inside a fence: an odd number of ``` flips every
+    later fence, and the prose gets stripped as code (a range that started on a closing fence
+    once counted 3 occurrences of a feature as 0)."""
+    out, inside = [], False
+    for i, ln in enumerate(raw.split("\n"), 1):
+        fence = ln.lstrip().startswith("```")
+        if any(a <= i <= b for a, b in lines):
+            out.append("" if (fence or inside) else ln)
+        if fence:
+            inside = not inside
+    return "\n".join(out)
+
+
+def _why_empty(raw, lang, corpus, tex=False):
+    """Say which reason applies when measure() returns nothing, instead of listing all of them."""
+    from md_prose import strip_markup
+    if lang == "zh":
+        import zh_register as Z
+        c = Z.corpus_from_env(corpus)
+        if not c or not c.is_dir():
+            return "no Chinese corpus folder (pass --corpus or set ZH_CORPUS_DIR)"
+        n = len(re.findall(r"[\u4e00-\u9fff]", strip_markup(raw, tex=tex, drop_refs=True)))
+        if n < Z.MIN_HAN:
+            return (f"the draft has {n} Han characters of prose, the minimum is {Z.MIN_HAN} "
+                    "(short texts measure unreliably: judge by hand or measure with the full draft)")
+        return (f"the draft passes the length minimum ({n} Han characters); the corpus at {c} has "
+                f"fewer than {Z.MIN_DOCS} usable papers")
+    c = Path(corpus or os.environ.get("CORPUS_DIR") or "").expanduser()
+    if not str(corpus or os.environ.get("CORPUS_DIR") or "") or not c.is_dir():
+        return "no English corpus folder (pass --corpus or set CORPUS_DIR)"
+    n = len(re.findall(r"[A-Za-z]+(?:'[a-z]+)?", strip_markup(raw, tex=tex)))
+    if n < 800:
+        return f"the draft has {n} words of prose, the minimum is 800 (short texts measure unreliably)"
+    return f"the draft passes the length minimum ({n} words); the corpus at {c} has fewer than 30 usable papers"
 
 
 def _scope_size(raw, lang, lines):
@@ -419,7 +455,7 @@ def _scope_count(raw, lang, key, lines):
         import zh_register as Z
         from md_prose import strip_markup
         rx = Z.RX.get(key)
-        return len(rx.findall(Z.prose(strip_markup(sel)))) if rx else None
+        return len(rx.findall(Z.prose(strip_markup(sel, drop_refs=True)))) if rx else None
     import ai_style_diag as A
     import metadiscourse_en as M
     mk = next((m for m in M.MARKERS if m[1] == key), None)
@@ -770,8 +806,7 @@ def main():
     prof = measure(raw, a.lang, a.corpus, a.venue, a.biber_python, not a.no_biber,
                    a.draft.endswith(".tex"))
     if not prof:
-        sys.exit("Cannot measure: no corpus (pass --corpus), fewer than 30 usable papers in it, or the "
-                 "draft is too short (under 1000 Han characters / 800 words).")
+        sys.exit("Cannot measure: " + _why_empty(raw, a.lang, a.corpus, a.draft.endswith(".tex")))
     if a.json:
         print(json.dumps(prof, ensure_ascii=False, indent=1))
     else:

@@ -3,6 +3,23 @@
 版號採語意化版本（主版號．次版號．修訂號）：次版號加一表示方法、skill 或工具有新增或行為改變，修訂號加一表示只改文字、詞表或修正。
 Versions follow semantic versioning (major.minor.patch): a minor bump adds or changes a method, skill or tool; a patch bump changes only wording, term tables or fixes.
 
+## v1.13.0（2026-12-06）
+
+- 新增 `tools/submit/font_sizes.py`：量 PDF 裡每種字級各占多少字、在哪幾頁，低於規定字級的每一級附例字。`submit` 的就緒判讀遇到官方規定字級時改用它量，表格、表題、參考文獻、圖內字都算，有低於規定的就不判「符合」。起因是一份計畫書只看正文就判了符合，實際有超過三分之一的字小於 12 pt。
+  New `tools/submit/font_sizes.py`: how much of a PDF's text is set at each font size and on which pages, with sample text for every size below the required minimum. The `submit` readiness verdict now measures with it whenever the venue sets a minimum size; tables, captions, the reference list and text inside figures all count, and anything below the minimum rules out "meets". It began with a proposal judged compliant from the body text alone while over a third of its characters were under 12 pt.
+- `register_profile.py` 修正：`--lines` 的起點落在程式碼圍欄中間時，後面每個圍欄的開合會反過來，正文被當成程式碼剝掉，範圍內的計數變成 0。圍欄狀態改從檔首算起。量不出來時改成說出是哪個原因（沒有語料、稿件太短，或語料可用篇數不足），不再三個原因一起列。
+  `register_profile.py` fix: when `--lines` started inside a code fence, every later fence flipped open and closed and the prose was stripped as code, so counts in the range came out as 0. The fence state is now tracked from the top of the file. When nothing can be measured it now names the reason (no corpus, a draft that is too short, or too few usable corpus papers) instead of listing all three.
+- 中文工具（`zh_ai_style.py`、`zh_register.py`、`register_profile.py`）量測前先剝掉參考文獻節，稿件與語料兩邊都剝：書目照錄原文題名，裡面的破折號與分號改不得，只量一邊會讓比較失衡（曾有稿件的破折號連三版卡在 p96，全部來自書目）。markdown 標題與 PDF 轉出的純文字標題行都認得，參考文獻之後的附錄照留。語料基線快取會自動重算一次。英文工具不變。
+  The Chinese tools (`zh_ai_style.py`, `zh_register.py`, `register_profile.py`) drop the reference list before measuring, on both the draft and the corpus: titles in a reference list are quoted as published, their dashes and semicolons cannot be edited, and measuring one side only skews the comparison (one draft's dash rate sat at p96 for three versions, all of it from the reference list). Both markdown headings and bare heading lines in text converted from PDF are recognised, and appendices after the list are kept. Corpus baseline caches rebuild once automatically. The English tools are unchanged.
+- `figure_check.py` 修正：甘特圖、點圖這類每條長條各自分開的稀疏圖，原本合不成一張圖，會被報成「有圖說但找不到圖」。表格框線不算在內。
+  `figure_check.py` fix: sparse charts such as Gantt charts and dot plots, where every bar is its own shape, were never merged into one figure and were reported as "caption but no figure". Table rules do not count.
+- `missing_refs.py`、`inbox_ingest.py` 與檔名比對：中文書名與作者改成兩字一組比對（原本只留英數，中文文獻永遠對不到），中文作者以姓比對；BibTeX 的重音寫法先解碼；`@software`、`@dataset`、`@online` 條目列為「不需全文」，不再算缺件；沒有 ISBN 的專書照書名找。
+  `missing_refs.py`, `inbox_ingest.py` and file-name matching: Chinese titles and names are matched as two-character tokens (only letters and digits were kept before, so a Chinese paper could never match), and a Chinese author matches on the family name; BibTeX accent escapes are decoded first; `@software`, `@dataset` and `@online` entries are listed as "no full text needed" instead of missing; a book without an ISBN is listed to be found by title.
+- `pdf_fetch.py`：開放取用來源逾時或網路錯誤時，不再當成「沒有開放版本」，跑完列在來源失敗清單裡；Europe PMC 的逾時從 20 秒改為 45 秒（它的搜尋要 13 到 20 秒）。
+  `pdf_fetch.py`: a timeout or network error at an open-access source is no longer read as "no open-access copy"; it is listed with the source failures at the end of the run. Europe PMC gets 45 seconds instead of 20 (its search takes 13 to 20).
+- 文字：`method/COMPRESSION.md` 加兩條：估能省多少之前先在副本上乾跑回歸閘門，只算刻意刪掉的部分；判斷章節比例前先把工具全文、倫理、規定欄位分開算。`doc-regress` 加上刻意刪改內容時的處理：失敗的規則逐條判斷，該留的改回稿件，刻意刪的改寫規則條件而不刪規則。`fetch-refs` 補上述行為的說明。
+  Wording: `method/COMPRESSION.md` gains two rules: dry-run the regression gate on a scratch copy before estimating a saving, counting only deliberate cuts; and separate instruments, ethics and required fields before judging section proportions. `doc-regress` says what to do when content is cut on purpose: judge failing rules one by one, put back what must stay, and rewrite the rule's condition for deliberate cuts rather than deleting the rule. `fetch-refs` documents the behaviour above.
+
 ## v1.12.0（2026-11-22）
 
 - `snowball.py` 新增第二個引用來源 OpenCitations（免金鑰、資料 CC0）：向前、向後滾雪球時會跟 OpenAlex 和 Semantic Scholar 各自獨立查詢，哪一邊失敗都不會連帶讓另一邊的結果消失，失敗的來源會列成「未能查核」，不當成零筆。輸出新增 `sources` 欄，標明每一列由哪些來源提供；同一篇以 DOI 合併，同一顆種子從兩個來源找到只算一次（舊版會重複計算 `seed_hits`）。
