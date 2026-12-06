@@ -17,7 +17,8 @@ Status per entry:
   OK           both sources answered, no retraction relation
   RETRACTED    a retraction/withdrawal notice exists (REQUIRES human review)
   NOT_FOUND    DOI unknown to both Crossref and OpenAlex (typo? check the DOI)
-  API_ERROR    a query failed (network / 429 quota) — NOT a pass; rerun later
+  API_ERROR    a query failed (network, quota, or Crossref still refusing after its retries
+               with backoff): NOT a pass; rerun later
   NO_DOI       entry has no DOI — cannot be scanned at all (books, early papers)
 
 NO_DOI is not "scanned clean". Retraction matching runs on DOI records; an
@@ -115,19 +116,44 @@ def get_json(url, ua, timeout=25):
         return json.load(r)
 
 
+# Crossref applies rate limits automatically and asks clients that hit one to wait a short
+# while and retry at a lower rate. 429 and 503 get up to CR_TRIES_LIMITED attempts, honouring
+# Retry-After (capped) or backing off 2, 4, 8, 16 s; a timeout or network error gets CR_TRIES.
+CR_TRIES, CR_TRIES_LIMITED, CR_WAIT, CR_RETRY_CAP = 3, 5, 2.0, 60.0
+_sleep = time.sleep
+
+
+def _retry_after(e):
+    try:
+        return min(max(float((e.headers or {}).get("Retry-After")), 0.0), CR_RETRY_CAP)
+    except (TypeError, ValueError):
+        return None
+
+
 def crossref_work(doi, ua, email):
     """Return (message | None, error). None + '' means a clean 404 (DOI not in Crossref)."""
     url = CROSSREF + urllib.parse.quote(doi, safe="")
     if email:
         url += "?mailto=" + urllib.parse.quote(email)
-    try:
-        return get_json(url, ua)["message"], ""
-    except urllib.error.HTTPError as e:
-        if e.code == 404:
-            return None, ""
-        return None, f"crossref http {e.code}"
-    except Exception as e:  # noqa: BLE001 — any failure is an API_ERROR, never a pass
-        return None, f"crossref {type(e).__name__}: {e}"
+    attempt, err = 0, ""
+    while True:
+        attempt += 1
+        wait, limited = None, False
+        try:
+            return get_json(url, ua)["message"], ""
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None, ""
+            if e.code in (429, 503):
+                limited, wait = True, _retry_after(e)
+                err = f"crossref http {e.code} (rate-limited; still refused after {attempt} tries)"
+            else:
+                return None, f"crossref http {e.code}"
+        except Exception as e:  # noqa: BLE001 - any failure is an API_ERROR, never a pass
+            err = f"crossref {type(e).__name__}: {e}"
+        if attempt >= (CR_TRIES_LIMITED if limited else CR_TRIES):
+            return None, err
+        _sleep(wait if wait is not None else CR_WAIT * 2 ** (attempt - 1))
 
 
 def crossref_retraction(msg):

@@ -87,10 +87,26 @@ For each "claim + citation" pair in the draft:
    in OpenAlex/S2". One paper's checker reported the same five entries as missing on
    every run: each title held a comma or a question mark, OpenAlex answered 400, and
    the failure was printed as "not found".
+   🔴 **Not every entry can be checked this way. Three cases go to a different check:**
+   - **Software, datasets and web pages** (`@software`, `@dataset`, `@online`, `@misc`
+     with only a URL) have no publication record to match. Without a DOI, do not search
+     them in OpenAlex or Semantic Scholar: a one-word title matches something unrelated
+     (a `@software{Claude}` entry matched a 2011 dictionary entry). Check the URL, the
+     version and the date against the official page instead.
+   - **Titles under three words** match the wrong work when searched by title alone.
+     Confirm them by hand (author, year, venue) against the PDF's first page.
+   - **Chinese-language references** are often absent from OpenAlex and Semantic Scholar;
+     that absence is normal, not "not found". Check the title, authors, year and venue
+     against the PDF's first page (and Airiti or the publisher's page where there is a DOI).
+   Report these as "checked against the PDF / official page", not as an ID-check pass.
    🔴 **Crossref: only a 404 means "DOI not found".** A timeout, an SSL error, a 429 or a
    5xx says nothing about the DOI. Retry those (three tries with a short wait), and if
    they still fail, report the entry as "Crossref query failed, not checked" instead of
-   as a bibliography problem. A checker that treated every exception as "not found"
+   as a bibliography problem. A 429 or 503 is Crossref's own rate limit, applied and
+   lifted automatically: wait as long as its `Retry-After` header says (otherwise 2, 4,
+   8, 16 seconds), allow up to five tries, and slow down for the rest of the batch. Three
+   quick tries were not enough: in one batch of 27 lookups, 9 were refused at about 1.5
+   requests a second, and the same `.bib` gave a different "missing" count on every run. A checker that treated every exception as "not found"
    reported 2, then 5, then 1 missing DOIs on three runs of the same `.bib`, while every
    one of them resolved when queried directly.
    🔴 **A Crossref 404 does not prove the DOI is fake: not every DOI is registered with

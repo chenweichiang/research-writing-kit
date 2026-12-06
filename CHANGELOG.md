@@ -3,6 +3,15 @@
 版號採語意化版本（主版號．次版號．修訂號）：次版號加一表示方法、skill 或工具有新增或行為改變，修訂號加一表示只改文字、詞表或修正。
 Versions follow semantic versioning (major.minor.patch): a minor bump adds or changes a method, skill or tool; a patch bump changes only wording, term tables or fixes.
 
+## v1.14.0（2026-12-06）
+
+- `retraction_scan.py` 遇到 Crossref 回 429 或 503（Crossref 會自動限流）時，照 `Retry-After` 等待，沒有就等 2、4、8、16 秒，最多試五次；逾時或網路錯誤試三次。之前第一次被擋就標成 `API_ERROR`。
+  `retraction_scan.py` retries a Crossref 429 or 503 (Crossref's automatic rate limit) up to five times, honouring `Retry-After` or backing off 2, 4, 8, 16 s, and retries a timeout or network error three times. Before, the first refusal made the entry `API_ERROR`.
+- `verify-citations` 的書目查核補上三種要改用別的方式核對的條目：軟體、資料集、網頁沒有出版紀錄可比，不拿去 OpenAlex 搜（單字標題會配到無關的作品），改對官方頁；標題少於三個詞的，人工對 PDF 首頁；中文文獻查不到 OpenAlex／Semantic Scholar 是常態，不算查無，改對 PDF 首頁。Crossref 限流的等待方式也寫進說明。
+  `verify-citations` adds three kinds of entry that need a different check: software, datasets and web pages have no publication record, so they are not searched in OpenAlex (a one-word title matches something unrelated) and are checked against the official page; titles under three words are confirmed by hand against the PDF's first page; Chinese references missing from OpenAlex or Semantic Scholar are normal, not "not found", and are checked against the PDF's first page. How to wait out a Crossref rate limit is now spelled out.
+- `zh_register.py`、`zh_ai_style.py` 與 `tools/README.md` 寫明量測前會剝掉稿件與語料的參考文獻節；補上語料側剝除、基線快取重算與 `register_profile.py` 英文「量不出來的原因」的測試。
+  `zh_register.py`, `zh_ai_style.py` and `tools/README.md` now say that the reference list is dropped from the draft and the corpus before measuring; tests now cover the corpus side, the baseline cache rebuild, and `register_profile.py` naming the reason in English.
+
 ## v1.13.0（2026-12-06）
 
 - 新增 `tools/submit/font_sizes.py`：量 PDF 裡每種字級各占多少字、在哪幾頁，低於規定字級的每一級附例字。`submit` 的就緒判讀遇到官方規定字級時改用它量，表格、表題、參考文獻、圖內字都算，有低於規定的就不判「符合」。起因是一份計畫書只看正文就判了符合，實際有超過三分之一的字小於 12 pt。

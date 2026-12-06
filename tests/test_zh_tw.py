@@ -192,3 +192,17 @@ def test_zh_ai_style_extract_drops_reference_list(tmp_path):
     f = tmp_path / "d.md"
     f.write_text(BODY + "\n\n## 參考文獻\n\n" + REFS + "\n", encoding="utf-8")
     assert "造形研究" not in zs.extract(f)
+
+
+def test_zh_ai_style_corpus_drops_reference_lists(tmp_path):
+    zs = load_tool("zh-tw/zh_ai_style.py")
+    corpus = tmp_path / "c"
+    corpus.mkdir()
+    body = ("本研究以訪談蒐集資料，分析參與者的經驗。結果顯示設計介入改變了使用行為。" * 30) + "\n"
+    for i in range(30):
+        (corpus / f"p{i:02d}.txt").write_text(body, encoding="utf-8")
+    a = zs.corpus_baseline(corpus, rebuild=True)
+    for f in corpus.glob("*.txt"):
+        f.write_text(body + "\n參考文獻\n" + REFS * 20 + "\n", encoding="utf-8")
+    b = zs.corpus_baseline(corpus, rebuild=True)
+    assert a is not None and a["dist"]["emdash"] == b["dist"]["emdash"] and a["dist"]["semi"] == b["dist"]["semi"]

@@ -277,3 +277,64 @@ def test_openalex_key_goes_only_to_openalex_as_header(monkeypatch, rel):
     assert tool.oa_headers("https://api.crossref.org/works/10.1/x") == {}
     assert tool.oa_headers("https://api.openalex.org.evil.example/works") == {}
     assert tool.oa_headers("https://api.semanticscholar.org/graph/v1/paper/x?openalex=1") == {}
+
+
+def test_retraction_scan_crossref_backs_off_on_429(monkeypatch):
+    # Crossref applies rate limits on its own and asks clients to wait and retry slower; the
+    # old code gave up on the first 429 and the entry became API_ERROR.
+    rs = load_tool("refs/retraction_scan.py")
+    waits = []
+    monkeypatch.setattr(rs, "_sleep", waits.append)
+    answers = iter([429, 503, None])
+
+    def fake(url, ua, timeout=25):
+        code = next(answers)
+        if code:
+            hdr = {"Retry-After": "7"} if code == 429 else {}
+            raise urllib.error.HTTPError(url, code, "busy", hdr, None)
+        return {"message": {"title": ["X"]}}
+    monkeypatch.setattr(rs, "get_json", fake)
+    msg, err = rs.crossref_work("10.1000/x", "ua", "")
+    assert err == "" and msg["title"] == ["X"]
+    assert waits == [7.0, 4.0]          # Retry-After honoured, then exponential backoff
+
+
+def test_retraction_scan_crossref_gives_up_and_says_so(monkeypatch):
+    rs = load_tool("refs/retraction_scan.py")
+    waits = []
+    monkeypatch.setattr(rs, "_sleep", waits.append)
+
+    def fake(url, ua, timeout=25):
+        raise urllib.error.HTTPError(url, 429, "busy", {"Retry-After": "999"}, None)
+    monkeypatch.setattr(rs, "get_json", fake)
+    msg, err = rs.crossref_work("10.1000/x", "ua", "")
+    assert msg is None and "429" in err and "rate-limited" in err
+    assert len(waits) == 4 and max(waits) <= 60     # five tries, waits capped
+
+
+def test_retraction_scan_crossref_404_is_not_retried(monkeypatch):
+    rs = load_tool("refs/retraction_scan.py")
+    calls = []
+    monkeypatch.setattr(rs, "_sleep", lambda s: None)
+
+    def fake(url, ua, timeout=25):
+        calls.append(url)
+        raise urllib.error.HTTPError(url, 404, "nf", {}, None)
+    monkeypatch.setattr(rs, "get_json", fake)
+    assert rs.crossref_work("10.1000/x", "ua", "") == (None, "")
+    assert len(calls) == 1
+
+
+def test_retraction_scan_crossref_retries_a_timeout(monkeypatch):
+    import socket
+    rs = load_tool("refs/retraction_scan.py")
+    monkeypatch.setattr(rs, "_sleep", lambda s: None)
+    answers = iter([socket.timeout("timed out"), {"message": {"title": ["Y"]}}])
+
+    def fake(url, ua, timeout=25):
+        a = next(answers)
+        if isinstance(a, Exception):
+            raise a
+        return a
+    monkeypatch.setattr(rs, "get_json", fake)
+    assert rs.crossref_work("10.1000/x", "ua", "")[1] == ""

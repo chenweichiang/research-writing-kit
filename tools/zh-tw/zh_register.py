@@ -36,6 +36,10 @@ Baseline corpus (you assemble it; nothing ships with the kit):
   (草稿, draft, name_v0.1.txt) are skipped.
 Text inside 「」『』《》〈〉 is removed before counting, in the corpus and in the draft
 alike: quotations and example sentences are not the author's register.
+The reference list is dropped too, in the corpus and in the draft alike (a markdown heading
+such as "## 參考文獻" or "References", or a bare heading line in text converted from PDF, up
+to the next heading or appendix): titles there are quoted as published, and their dashes
+and semicolons would otherwise count as the author's punctuation.
 Cache: <corpus>/.zh_register_baseline.json, rebuilt when the file list or features change.
 
 Usage:

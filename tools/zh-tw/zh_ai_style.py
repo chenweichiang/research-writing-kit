@@ -32,6 +32,9 @@ Two threshold modes:
     drafts — comparing your style against a baseline that contains your own writing
     cancels the diagnosis out. Prefer papers published before general-purpose AI
     writing tools were common, for the same reason described in the English tool.
+  - In both modes the reference list is dropped before measuring (draft and corpus
+    alike): titles there are quoted as published, and a reference list full of
+    dashed subtitles once held a draft's dash rate at the 96th percentile.
 
 Sparse-metric guard: a raw count below 3 is never flagged, in either mode — one
 em-dash in a short passage can look like a high percentile purely because the

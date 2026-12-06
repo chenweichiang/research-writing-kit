@@ -219,3 +219,34 @@ def test_register_profile_says_which_reason(zh_corpus, tmp_path):
     r = run_tool("register/register_profile.py", short, "--lang", "zh", "--corpus", tmp_path / "nope",
                  env={"ZH_CORPUS_DIR": ""})
     assert r.returncode != 0 and "no Chinese corpus folder" in r.stderr, r.stderr
+
+
+def test_zh_register_corpus_drops_reference_lists(tmp_path):
+    # The corpus side drops reference lists too (draft and corpus are measured the same way),
+    # including bare heading lines in text converted from PDF, and the cache key changed so an
+    # old cache is rebuilt.
+    Z = load_tool("zh-tw/zh_register.py")
+    corpus = Z.synthetic_corpus(tmp_path / "zh", venue="JX")
+    base = Z.baseline(corpus, rebuild=True)
+    refs = "\n參考文獻\n" + ("王某（2020）。設計研究" + chr(0x2014) * 2 + "以產品為例；設計學報。\n") * 40
+    for f in sorted((corpus / "JX").glob("*.txt")):
+        f.write_text(f.read_text(encoding="utf-8") + refs, encoding="utf-8")
+    again = Z.baseline(corpus, rebuild=True)
+    assert [d["v"] for d in again["docs"]] == [d["v"] for d in base["docs"]]
+    assert again["_key"] != _key_without_refs_token(Z, corpus)   # an old-format cache is not reused
+
+
+def _key_without_refs_token(Z, corpus):
+    import hashlib
+    files = Z.corpus_files(corpus)
+    sig = json.dumps(Z.FEATURES, ensure_ascii=False) + "|".join(k for k, _ in Z.SENT_KEYS) + Z.QUOTES
+    return hashlib.md5(("\n".join(f"{r}\t{v}" for r, v, _ in files) + sig).encode()).hexdigest()
+
+
+def test_register_profile_says_which_reason_en(en_corpus, tmp_path):
+    short = tmp_path / "short.md"
+    short.write_text("The study collected survey data. " * 10, encoding="utf-8")
+    r = run_tool("register/register_profile.py", short, "--lang", "en", "--corpus", en_corpus, "--no-biber")
+    assert r.returncode != 0 and "words of prose" in r.stderr, r.stderr
+    r = run_tool("register/register_profile.py", short, "--lang", "en", "--no-biber", env={"CORPUS_DIR": ""})
+    assert r.returncode != 0 and "no English corpus folder" in r.stderr, r.stderr
