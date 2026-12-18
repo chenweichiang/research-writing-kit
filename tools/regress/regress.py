@@ -44,6 +44,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "common"))
 from md_prose import mask_nonprose  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "residue"))
+try:
+    import ai_residue_scan as residue  # noqa: E402
+except ImportError:
+    residue = None   # R7 reports it
+
 
 class Ctx:
     """Everything a rule needs: config, root, result buckets, file helpers."""
@@ -226,6 +232,30 @@ def r6_internal_language(ctx):
             i = m.start()
             ctx.rec("WARN", "R6", f"possible process talk '{m.group(0)}' in delivered text",
                     f"{ctx.rel(f)}: ...{' '.join(t[max(0, i - 24):i + 30].split())}...")
+
+
+def r7_ai_residue(ctx):
+    """Delivered text must not contain what an AI session left behind: chat replies, tool
+    citation markers, unfilled placeholders (FAIL), revision notes and the like (WARN).
+    The patterns live in tools/residue/ai_residue_scan.py, so a new one reaches every
+    project at once. Exempt a line with `residue-ok: reason` in a comment, or with a
+    `.residue-allow` file. Config `ai_residue`: false switches the rule off."""
+    if ctx.cfg.get("ai_residue", True) is False:
+        return ctx.unconfigured("R7", "ai_residue", "set it back to true to scan for text left by an AI session")
+    if residue is None:
+        return ctx.rec("WARN", "R7", "tools/residue/ai_residue_scan.py not found -> NOT guarding")
+    skip_words = ctx.cfg.get("skip_sections") or []
+    for f in ctx.deliver_files():
+        skipped, skip = set(), False      # sections that are not delivered may hold open items
+        for i, line in enumerate(f.read_text(encoding="utf-8").split("\n"), 1):
+            if line.startswith("#"):
+                skip = any(w in line for w in skip_words)
+            if skip:
+                skipped.add(i)
+        for h in residue.scan_file(f):
+            if h["line"] not in skipped and h["level"] in (residue.FAIL, residue.WARN):
+                ctx.rec(h["level"], "R7", f"AI residue, {h['category']}: '{h['match'][:40]}'",
+                        f"{ctx.rel(f)}:{h['line']}: ...{h['context'][:80]}...")
 
 
 # ── Numbers ledger ────────────────────────────────────────────────────────────
@@ -417,7 +447,7 @@ def r_fact_ledger(ctx):
                                 f"{ctx.rel(f)}: ...{' '.join(t[max(0, mm.start() - 30):mm.end() + 30].split())}...")
 
 
-RULES = [r1_citations_numeric, r1_citations_bibtex, r2_pii, r6_internal_language,
+RULES = [r1_citations_numeric, r1_citations_bibtex, r2_pii, r6_internal_language, r7_ai_residue,
          r_stale_values, r_ledger_present,
          r_entity_attribution, r_corrected_claims, r_fact_ledger]
 

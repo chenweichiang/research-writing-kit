@@ -114,6 +114,7 @@ What it checks: `VERSION` is valid; the topmost CHANGELOG section has the same n
 metadata carries the number; the submission PDF's text has no version string; `VERSION`
 was already tagged and there are changes after the tag (a delivered number being
 reused); `VERSION` or a manuscript source (.md, .typ, .qmd, .tex, .bib; ledgers and notes
-do not count) is newer than the delivered files (edited but not rebuilt). It ends with
+do not count) is newer than the delivered files (edited but not rebuilt); the delivered
+and submission files carry no text left by an AI session (`method/AI_RESIDUE.md`). It ends with
 the absolute paths of the delivered files. Run it before every delivery; fix every FAIL
 before handing anything over.

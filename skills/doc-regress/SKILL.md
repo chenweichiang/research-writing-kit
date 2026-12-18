@@ -5,6 +5,10 @@ description: Build an "error regression suite" for a long document. Once a mista
 
 # doc-regress: error regression suite for long documents
 
+> After the conversation has been compacted and only the top of this file is visible:
+> invoke this skill again before moving on to a later step (after compaction Claude Code
+> re-attaches only about the first 5,000 tokens of each invoked skill).
+
 > Generated from the Research Writing Kit; adapt to the project.
 > This skill **does not edit the manuscript**. It builds scanners and reports what
 > they find. Its value grows with the project's error history.
@@ -67,6 +71,11 @@ as *unconfigured* rather than silently passing:
   (a real case: "author review and the second coder are not yet complete" reached a
   results section). Add the project's own working words (internal file names, code
   names) to `internal_words`.
+- **R7 AI residue** (on by default; `ai_residue: false` switches it off): chat replies, AI
+  tool markers and unfilled placeholders in the delivered text FAIL, uncertain kinds WARN.
+  The patterns live in the shared `tools/residue/ai_residue_scan.py`, not in the project
+  config, so add a new one there and every project gets it. Exempt quoted model output
+  with `residue-ok: reason` in a comment on the line.
 - **R-ATTR** (`entities`): an entity must be accompanied by an attribution marker.
 - **R-CORR** (`banned_claims`): a corrected statement must not come back.
 - **R-FACT** (`fact_ledger`): known-wrong values FAIL near the fact's keyword.

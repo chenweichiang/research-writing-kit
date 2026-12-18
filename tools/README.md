@@ -23,6 +23,7 @@ declares its Python packages at the top of the file (PEP 723 inline metadata), s
 | `register/` | `polish_check.py` | checks an editor's change list before it touches the draft: invariants, word budget, forbidden forms, register direction; `--apply` writes back only when all pass |
 | `claims/` | `uncited_claims_scan.py` | sentences that claim (numbers / causes / firsts) but cite nothing |
 | `claims/` | `overclaim_lint.py` | wording that says more than the data supports (EN + zh-TW), incl. "nobody has done this" claims and official documents cited without a year |
+| `residue/` | `ai_residue_scan.py` | text an AI session left in the manuscript: chat replies, tool citation markers, placeholders, revision notes, Markdown after typesetting, invisible characters (EN + zh; PDFs need pdftotext) |
 | `refs/` | `snowball.py` | forward / backward / related citation snowballing |
 | `refs/` | `retraction_scan.py` | has anything you cite been retracted (Crossref + OpenAlex) |
 | `refs/` | `pdf_fetch.py` | fetch reference PDFs: OA resolvers → browser-like HTTP client → your own browser (needs `curl_cffi`, `patchright`) |
@@ -187,11 +188,17 @@ Both have `--selftest`, which builds a synthetic corpus in a temporary folder.
   and the low-prevalence rule before seeing the data; report the kappa from before
   discussion.
 
+## AI residue (`tools/residue/`): zero installs (pdftotext for PDFs)
+
+| Tool | What it does | Run |
+|------|--------------|-----|
+| `ai_residue_scan.py` | Finds text that was never part of the manuscript: chat replies, tool citation markers, unfilled placeholders (FAIL); revision notes, "I" and "you" in one sentence, Markdown symbols in a typeset file, invisible characters, emoji (WARN). Matches inside quotation marks drop one level. Exempt quoted model output with `residue-ok: reason` in a comment on the line, or a regex in `.residue-allow`. Also run by `version_check.py` and by `regress.py` (rule R7). Method: `method/AI_RESIDUE.md`. Exit 1 on FAIL, 2 when a file could not be read. | `python3 ai_residue_scan.py draft.md draft.pdf [--added-from v0.3.0] [--genre letter] [--strict] [--json]` |
+
 ## Versioning (`tools/versioning/`): zero installs (pdfinfo / pdftotext for PDF checks)
 
 | Tool | What it does | Run |
 |------|--------------|-----|
-| `version_check.py` | Checks the rules in `method/VERSIONING.md` before a delivery: `VERSION` holds a valid `X.Y.Z` (two-part legacy numbers warn); the topmost CHANGELOG section carries the same number; the delivery folder (`latest/`, or `最新交付/`) holds exactly one version and it is `VERSION`; delivered PDFs carry the number in their metadata; a `--submission` PDF has no version string or review-copy footer in its text; `VERSION` was not already tagged with changes after the tag (a delivered number being reused); the delivered files are not older than `VERSION` (FAIL: bumped, not rebuilt) or than a manuscript source (WARN: edited, maybe not rebuilt). Ends by printing each delivered file's absolute path, to quote when reporting the delivery. Exit 1 on any FAIL. | `python3 version_check.py <project dir> [--latest latest] [--submission submission.pdf ...] [--json]` |
+| `version_check.py` | Checks the rules in `method/VERSIONING.md` before a delivery: `VERSION` holds a valid `X.Y.Z` (two-part legacy numbers warn); the topmost CHANGELOG section carries the same number; the delivery folder (`latest/`, or `最新交付/`) holds exactly one version and it is `VERSION`; delivered PDFs carry the number in their metadata; a `--submission` PDF has no version string or review-copy footer in its text; `VERSION` was not already tagged with changes after the tag (a delivered number being reused); the delivered files are not older than `VERSION` (FAIL: bumped, not rebuilt) or than a manuscript source (WARN: edited, maybe not rebuilt); the delivered and submission files carry no AI residue. Ends by printing each delivered file's absolute path, to quote when reporting the delivery. Exit 1 on any FAIL. | `python3 version_check.py <project dir> [--latest latest] [--submission submission.pdf ...] [--json]` |
 
 ## Submission (`tools/submit/`): stdlib, plus pandoc / python-docx / exiftool / PyMuPDF where a step needs them
 
@@ -211,7 +218,7 @@ The tools behind the `submit` skill (the last mile before sending, and the wrap-
 
 | Tool | What it does | Run |
 |------|--------------|-----|
-| `regress.py` | A regression suite for a long, repeatedly revised document: every rule is a mistake you actually made once, kept as a permanent check. Generic rules are config-driven (`rules.template.json`): dangling / orphan citations (numeric or BibTeX), personal-data patterns, internal words leaking into the delivered text, entity attribution, corrected claims that must not return, and a **numbers ledger** (R-STALE: a corrected old value comes back → FAIL; R-LEDGER: a current value is missing → WARN). Project rules go in a small Python file passed with `--extra`. | `python3 regress.py --config regress.json [--extra my_rules.py] [--json]` |
+| `regress.py` | A regression suite for a long, repeatedly revised document: every rule is a mistake you actually made once, kept as a permanent check. Generic rules are config-driven (`rules.template.json`): dangling / orphan citations (numeric or BibTeX), personal-data patterns, internal words leaking into the delivered text, AI residue (R7, shared with `ai_residue_scan.py`), entity attribution, corrected claims that must not return, and a **numbers ledger** (R-STALE: a corrected old value comes back → FAIL; R-LEDGER: a current value is missing → WARN). Project rules go in a small Python file passed with `--extra`. | `python3 regress.py --config regress.json [--extra my_rules.py] [--json]` |
 | `dead_rule_check.py` | The false-green-light detector: traces each rule and reports any that leaves through a guard `return` or barely executes its body (an early return because its setting is empty); also `r_*` functions written but never registered in `RULES` (unless listed in `RULES_DEREGISTERED`), and rules that call an undefined name. "The rule is in the list" is not the same as "the rule ran". | `python3 dead_rule_check.py regress.py --config regress.json [--extra my_rules.py]` |
 
 - Start by copying `rules.template.json` → `regress.json` and

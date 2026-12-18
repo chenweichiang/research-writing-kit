@@ -1,6 +1,6 @@
 ---
 name: co-author
-description: Collaborative long-form academic writing for papers and grant/funding proposals. Use to turn a topic or sources into a paper or proposal ("help me write this paper", "build the skeleton"); decide a research method (Phase 3.0 compares 8+ comparable studies, writes `method-decision.md`); add the submission declarations (AI use, ethics, data availability, contributions, competing interests, pre-registration) or check a venue's AI rules (`method/AI_DISCLOSURE.md`); rewrite, expand or resubmit an existing draft (Phase 0.5, with text-recycling disclosure); document the literature search (`search-log.md`); native polish ("reads like a translation" → Phase 5.5); a one-line "full polish" before delivery; version numbers and delivery folders (`method/VERSIONING.md`); cutting to a page or word limit (`method/COMPRESSION.md`); merging a co-author's manuscript or a multi-team proposal with every sentence traced to its source, diffing a returned Word file that has no tracked changes, second-coder agreement and kappa (`method/COLLABORATION.md`); checking figures in the typeset PDF; whether a topic is worth a paper and which venue fits ("can this be a paper", "where should I submit" → Phase 1.5 contribution gate and venue table). The author decides what to say and signs off; Claude verifies literature, researches the venue, designs method, drafts and self-checks. Default is a verified complete draft; skeleton-first only on request. Check-only → paper-review; submitting → submit; slides → a deck skill.
+description: Collaborative long-form academic writing for papers and grant/funding proposals. Use to turn a topic or sources into a paper or proposal ("help me write this paper", "build the skeleton"); decide a research method (Phase 3.0 compares 8+ comparable studies, writes `method-decision.md`); add the submission declarations (AI use, ethics, data availability, contributions, competing interests, pre-registration) or check a venue's AI rules (`method/AI_DISCLOSURE.md`); rewrite, expand or resubmit an existing draft (Phase 0.5, with text-recycling disclosure); document the literature search (`search-log.md`); native polish ("reads like a translation" → Phase 5.5); a one-line "full polish" before delivery; version numbers and delivery folders (`method/VERSIONING.md`); cutting to a page or word limit (`method/COMPRESSION.md`); merging a co-author's manuscript or a multi-team proposal with every sentence traced to its source, diffing a returned Word file that has no tracked changes, second-coder agreement and kappa (`method/COLLABORATION.md`); checking figures in the typeset PDF; chat replies or placeholders an AI left in the draft (`method/AI_RESIDUE.md`); whether a topic is worth a paper and which venue fits ("can this be a paper" → Phase 1.5). The author decides what to say and signs off; Claude verifies literature, researches the venue, designs method, drafts and self-checks. Default is a verified complete draft; skeleton-first only on request. Check-only → paper-review; submitting → submit; slides → a deck skill.
 ---
 
 # co-author: collaborative paper / proposal writing
@@ -73,13 +73,13 @@ stage**, and report once at the end. The order has reasons; do not swap stages.
 | # | Stage | Chinese draft | English draft | Why here |
 |---|---|---|---|---|
 | 1 | Citations | `verify-citations` on the whole draft + `tools/refs/retraction_scan.py` + `tools/claims/uncited_claims_scan.py` (Phase 6-1-0, 6-1a) | same | content errors first, or the polish has to be redone |
-| 2 | Proofreading | `paper-review` layers 1-2 (typos and punctuation, internal-wording grep, `tools/zh-tw/zh_gloss_scan.py --en` for English inside Chinese prose, semantic proofreading) | layers 1-2 (grammar checker, `tools/en/lt_check.sh`) | typos disturb the later judgments |
+| 2 | Proofreading | `paper-review` layers 1-2 (typos and punctuation, internal-wording grep, AI residue with `tools/residue/ai_residue_scan.py`, `tools/zh-tw/zh_gloss_scan.py --en` for English inside Chinese prose, semantic proofreading) | layers 1-2 (grammar checker, `tools/en/lt_check.sh`, AI residue) | typos disturb the later judgments |
 | 3 | Native polish | Phase 5.5, `zh-tw-native-editor` | Phase 5.5, `en-native-editor` | get the language right first |
 | 4 | De-AI | `voice_lint.py --paper` + `zh_ai_style.py` (contrast total) | `ai_style_diag.py --gate` + `de-cadencing-scholar` | polish before rhythm; the other way round, the polish undoes the de-cadencing |
 | 5 | Overclaims | `tools/claims/overclaim_lint.py`, each hit adjudicated | same, `--lang en` | polishing and de-AI can both strengthen the wording |
 | 6 | Localization (zh-TW addon) | `tools/zh-tw/zh_localize.py` | the Chinese back-translation only | every earlier rewrite can bring in non-local terms, so scan last |
 | 7 | Regression | `doc-regress` (incl. R6 internal wording) + `register_profile.py` before and after; a co-author's manuscript adds `tools/collab/source_trace.py --gate` | same | confirm stages 1-6 broke no load-bearing string, number or citation |
-| 8 | New versioned PDF | `method/VERSIONING.md`: decide the number (wording only: patch; stage 1 changed content: minor) → CHANGELOG → build → `version_check.py` → `tools/figures/figure_check.py` | same; rebuild the back-translation PDF | the delivered file and the record must agree |
+| 8 | New versioned PDF | `method/VERSIONING.md`: decide the number (wording only: patch; stage 1 changed content: minor) → CHANGELOG → build → `version_check.py` (also scans the delivered files for AI residue; FAIL blocks) → `tools/figures/figure_check.py` | same; rebuild the back-translation PDF | the delivered file and the record must agree |
 
 - **Carry the author's standing preferences without being told** (the ones recorded in
   their CLAUDE.md and voice rules), and the field register for papers and proposals
@@ -296,6 +296,11 @@ stage**, and report once at the end. The order has reasons; do not swap stages.
   and grammar tools and **before** the de-cadencing pass. It reports, you judge: a real
   0/72 or 100% result is data and stays; an unsupported absolute converges (all→most,
   prove→show, the only→one of the few). Quoted source text is out of scope.
+  **AI residue (both languages).** When the draft is written, and again each time text from
+  a subagent or a chat goes into it, run `python3 tools/residue/ai_residue_scan.py <draft>`
+  and clear every FAIL: chat replies ("Certainly, here is"), tool citation markers, unfilled
+  placeholders, "(revised)" notes. Take only the manuscript sentences from a subagent's
+  answer; never paste the whole reply. Why no scan catches everything: `method/AI_RESIDUE.md`.
   🔴 **Contrast sentences are a revision-time default, and need measuring every
   round, not just before delivery.** Answering one review comment at a time
   nudges toward adding another "it's X, not Y" boundary line, so the total
@@ -420,7 +425,8 @@ stage**, and report once at the end. The order has reasons; do not swap stages.
     connective added while merging): does the sentence really read better, or is it
     chasing a number? Keep only the accepted items and write them back with
     `polish_check.py ... --apply` (it writes only if everything passes).
-  - **After write-back:** rerun `register_profile.py` (how far the deviations
+  - **After write-back:** run `python3 tools/residue/ai_residue_scan.py <draft>
+    --added-from <commit or tag before the write-back>`, then rerun `register_profile.py` (how far the deviations
     converged), the project's regression rules (`doc-regress`), Chinese `voice_lint
     --paper` + `zh_ai_style.py` / English `ai_style_diag.py --gate`, and rebuild the PDF
     to check the page count. English then goes to de-cadencing and back-translation
@@ -537,7 +543,10 @@ stage**, and report once at the end. The order has reasons; do not swap stages.
     voice_lint, with `--paper` for papers, proposals and applications) **and the
     overclaim pass adjudicated**: every
     `overclaim_lint.py` candidate either kept with the evidence that carries it, or
-    converged. Iterating grows overclaims back: each new paragraph brings new absolutes,
+    converged. **AI residue**: run `ai_residue_scan.py` on the source and on the typeset
+    PDF (and the back-translation); FAIL cleared, WARN judged one by one. The PDF is not
+    optional: unconverted Markdown and unfilled template fields only show after
+    typesetting. Iterating grows overclaims back: each new paragraph brings new absolutes,
     so this reruns on every delivery, not once. English (or other second-language)
     delivery: statistical style tools staying green is necessary but not sufficient.
     After the Phase 5.5 native polish, run a **de-cadencing pass with clean context**
@@ -572,7 +581,9 @@ stage**, and report once at the end. The order has reasons; do not swap stages.
   **A number changes → update the ledger first, then the draft, then rerun the
   regression rules** (the order matters: editing the draft first means R-STALE never
   sees the old value). **A new paragraph → rerun `uncited_claims_scan.py`**: new prose
-  almost always carries new uncited claims, and waivers only cover old sentences. Each
+  almost always carries new uncited claims, and waivers only cover old sentences.
+  **Every round → `ai_residue_scan.py <draft> --added-from <last version tag>`**: chat
+  replies and revision notes get in while iterating. Each
   round ends with a `## Progress` write-back (Iron rule 8: Phase 7 has the most rounds
   and the most session breaks, so this is where drift accumulates). **After a large
   rewrite, rerun Phase 5.5 on the changed passages**: text patched into an old draft is
@@ -613,6 +624,8 @@ stage**, and report once at the end. The order has reasons; do not swap stages.
 - Pre-delivery scans (bundled, zero-install): `tools/refs/retraction_scan.py`,
   `tools/claims/uncited_claims_scan.py`; numbers ledger + regression rules via the
   `doc-regress` skill (`tools/regress/`).
+- Text left by an AI session: `method/AI_RESIDUE.md` + `tools/residue/ai_residue_scan.py`
+  (bundled, zero-install).
 - Delivery: `method/VERSIONING.md` + `tools/versioning/version_check.py`;
   `tools/figures/figure_check.py` on the typeset PDF (needs PyMuPDF); page and word
   limits: `method/COMPRESSION.md`.

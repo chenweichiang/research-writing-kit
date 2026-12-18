@@ -2,7 +2,7 @@
 
 [![版本](https://img.shields.io/github/v/tag/chenweichiang/research-writing-kit?label=version&sort=semver&color=blue)](https://github.com/chenweichiang/research-writing-kit/tags) [![最近更新](https://img.shields.io/github/last-commit/chenweichiang/research-writing-kit/main?label=updated&color=green)](https://github.com/chenweichiang/research-writing-kit/commits/main) [![程式 MIT](https://img.shields.io/badge/code-MIT-lightgrey)](LICENSE) [![文件 CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-lightgrey)](LICENSE-DOCS)
 
-**版本 `v1.14.0`**（2026-12-06）· 專案頁：<https://course.interaction.tw/research-writing-kit/>
+**版本 `v1.15.0`**（2026-12-18）· 專案頁：<https://course.interaction.tw/research-writing-kit/>
 
 **English → [README.en.md](README.en.md)**
 
@@ -81,6 +81,7 @@ field, language, and target journals. See `CLAUDE.md` (the installer) and `metho
 | 「有沒有哪篇被撤稿了？」 | 撤稿掃描：整份書目對 Crossref＋OpenAlex 查撤稿，每次交付前重跑 | `tools/refs/retraction_scan.py` |
 | 「這句沒掛引用，站得住嗎？」 | 無引用宣稱掃描：找出沒有引用的量化／因果／最高級句子，逐筆補引用、指出自家資料、或降級措辭 | `tools/claims/uncited_claims_scan.py` |
 | 「這句話說得太滿了嗎？」 | 過度宣稱掃描：找出「完全／永遠／唯一／證明了」這類資料撐不起的字眼；去 AI 味的另一半，中英文都適用 | `tools/claims/overclaim_lint.py` |
+| 「稿子裡有沒有 AI 留下來的字？」 | 掃出聊天回覆句、AI 工具的引用標記、沒填的佔位符；交付時自動再掃一次，有就擋下 | `method/AI_RESIDUE.md` → `tools/residue/ai_residue_scan.py` |
 | 「稿裡的數字跟分析結果對得上嗎？」 | 數字帳本勾稽：每個數字回溯到產生它的運算；改數字先更帳本再改稿，回歸檢查擋舊值復發 | `/doc-regress` §3.5 |
 | 「把這篇排成投稿 PDF」「中文 PDF」 | 依場域模板排版；第二語言稿連同回譯稿成對交付 | `/build-pdf` |
 | 「投出去之前還缺哪些聲明？」 | 投稿聲明六件套：AI 使用揭露／研究倫理／資料可得性／作者貢獻／利益衝突／預註冊 | `/co-author` Phase 6-2a、`/paper-review` 第 7 項 |
@@ -128,10 +129,10 @@ field, language, and target journals. See `CLAUDE.md` (the installer) and `metho
 |------|------|
 | `CLAUDE.md` | 安裝器：你的 Claude 讀這個來訪談你、生成你的專屬設定。 |
 | `NOTICE.md` | 分享條件與第三方資料授權。 |
-| `method/` | 方法本體十一份（英文）：`PHILOSOPHY.md`（心法）、`IRON-RULES.md`（鐵則）、`WORKFLOW.md`（Phase 0 到 8 的完整流程，含 5.5 母語潤稿）、`ARGUMENTATION.md`（論證工法，內部診斷用）、`RIGOR_PROCESS.md`（從文獻到報告的十三階段嚴謹流程）、`METHOD_DECISION.md`（研究方法決策程序與報告準則）、`METHOD_CARDS.md`（38 張研究方法分析卡，含決策索引與條件警訊）、`VERSIONING.md`（版號、CHANGELOG、交付資料夾）、`COLLABORATION.md`（合作者稿與多人計畫書）、`COMPRESSION.md`（超頁超字的壓縮程序）、`AI_DISCLOSURE.md`（各出版社生成式 AI 規定與聲明寫法）。 |
+| `method/` | 方法本體十二份（英文）：`PHILOSOPHY.md`（心法）、`IRON-RULES.md`（鐵則）、`WORKFLOW.md`（Phase 0 到 8 的完整流程，含 5.5 母語潤稿）、`ARGUMENTATION.md`（論證工法，內部診斷用）、`RIGOR_PROCESS.md`（從文獻到報告的十三階段嚴謹流程）、`METHOD_DECISION.md`（研究方法決策程序與報告準則）、`METHOD_CARDS.md`（38 張研究方法分析卡，含決策索引與條件警訊）、`VERSIONING.md`（版號、CHANGELOG、交付資料夾）、`COLLABORATION.md`（合作者稿與多人計畫書）、`COMPRESSION.md`（超頁超字的壓縮程序）、`AI_DISCLOSURE.md`（各出版社生成式 AI 規定與聲明寫法）、`AI_RESIDUE.md`（AI 留在稿件裡的字怎麼查）。 |
 | `skills/` | 八個 skill 範本（見下表）。 |
 | `agents/` | 五個 subagent 範本（見下表）。 |
-| `tools/` | 四十三支本機腳本＋共用模組＋輔助檔＋模板（見下表），說明在 `tools/README.md`。 |
+| `tools/` | 四十四支本機腳本＋共用模組＋輔助檔＋模板（見下表），說明在 `tools/README.md`。 |
 | `templates/` | 四份空白檔：`VOICE_PROFILE.template.md`（文風檔，信件與自述用）、`venue-notes.template.md`（投稿場域筆記）、`skeleton.template.md`（論證骨架）、`voice_rules.template.json`（聲音硬規則）。 |
 | `data/academic-vocab/` | 開放學術詞表：隨包兩份（`avl_core_words.tsv`、`acl_collocations.tsv`），第三份 `awl_families.tsv` 由 `tools/vocab/fetch_awl.py` 在你電腦上產生（授權不允許隨包）。投稿前檢查的用字層拿來當錨點，不是自動替換；授權見 `NOTICE.md`。 |
 | `examples/skeleton.example.md` | 一份填好的骨架範例，讓 Claude 有具體參照。 |
@@ -143,14 +144,14 @@ field, language, and target journals. See `CLAUDE.md` (the installer) and `metho
 
 | skill | 做什麼 | 會用到的工具 |
 |-------|--------|--------------|
-| `co-author` | 從無到有的協作寫作（論文與提案）：骨架→查證→寫稿→交付前關卡；也走既有稿改寫、轉投、擴寫、合作者主筆的稿；一句話「全套潤修」 | 交付前掃描三支（撤稿／無引用宣稱／回歸）、`check_submissions.py`、Phase 5.5 母語潤稿（`register_profile.py`、`polish_check.py`、兩個潤稿 subagent）、`clean-reviewer` 貢獻閘門與乾淨終審、`source_trace.py`、`docx_diff.py`、`coding_pack.py`、`figure_check.py`、`version_check.py` |
-| `paper-review` | 投稿前五層檢查：機械層→用字→語言→邏輯與審稿視角→交付完整性；只檢查不改稿；記錄每輪審查、判斷何時停審 | 中文三支（`voice_lint.py --paper`）、`zh_gloss_scan.py --en`、`lt_check.sh`、`ai_style_diag.py`、`figure_a11y.py`、`figure_check.py`、`uncited_claims_scan.py`、`overclaim_lint.py`、`review_rounds.py`、`clean-reviewer` 審稿模擬（第 4 層）、（選配）R `statcheck`＋`scrutiny` |
+| `co-author` | 從無到有的協作寫作（論文與提案）：骨架→查證→寫稿→交付前關卡；也走既有稿改寫、轉投、擴寫、合作者主筆的稿；一句話「全套潤修」 | 交付前掃描三支（撤稿／無引用宣稱／回歸）、`check_submissions.py`、Phase 5.5 母語潤稿（`register_profile.py`、`polish_check.py`、兩個潤稿 subagent）、`clean-reviewer` 貢獻閘門與乾淨終審、`source_trace.py`、`docx_diff.py`、`coding_pack.py`、`figure_check.py`、`ai_residue_scan.py`、`version_check.py` |
+| `paper-review` | 投稿前五層檢查：機械層→用字→語言→邏輯與審稿視角→交付完整性；只檢查不改稿；記錄每輪審查、判斷何時停審 | 中文三支（`voice_lint.py --paper`）、`zh_gloss_scan.py --en`、`lt_check.sh`、`ai_style_diag.py`、`figure_a11y.py`、`figure_check.py`、`uncited_claims_scan.py`、`overclaim_lint.py`、`ai_residue_scan.py`、`review_rounds.py`、`clean-reviewer` 審稿模擬（第 4 層）、（選配）R `statcheck`＋`scrutiny` |
 | `fetch-refs` | 把書目的 PDF 收齊、逐篇確認內容真的相符、歸檔＋清單；列出要你自己下載的缺件、收下載匣；含引用滾雪球 | `pdf_fetch.py`（分層取檔＋失敗分類）、`missing_refs.py`、`inbox_ingest.py`、`snowball.py`、線上 API |
 | `verify-citations` | 逐句對照 PDF 判定引用是否被原文支撐、方向對不對；DOI 權威查驗；撤稿掃描 | `retraction_scan.py`、`citation-skeptic` 二審、（選配）MinerU |
 | `rebuttal` | 審稿回應：拆點→裁定→落實修訂→回應信→完整性驗證 | `check_response.py`＋三份模板、`clean-reviewer` 起草裁定表、修訂段落走 Phase 5.5 母語潤稿、`de-cadencing-scholar`、（選配）`latexdiff` |
 | `doc-regress` | 抓到一次錯就寫成常駐檢查；數字帳本；死規則健檢 | `regress.py`、`dead_rule_check.py`＋兩份模板 |
 | `build-pdf` | 依場域模板排版成 PDF；第二語言稿連同回譯稿成對交付；繁中用 Typst 配方 | Typst 或 Quarto／LaTeX |
-| `submit` | 送出那一段：能不能投的就緒判讀（重讀官方頁、截止時間換成你的時區、評分交 `clean-reviewer` 不自評）、從源檔建 Word 並回轉比對、照場域的計算方式算字數、對官方範本比格式、雙盲匿名檢查、上傳包與欄位清單；送出後歸檔確認信、寫送件紀錄、更新投稿台帳、主版號加一打 tag | `deadline.py`、`docx_roundtrip.py`、`word_count.sh`（＋`wordcount_approx.py`）、`template_diff.py`、`anon_check.py`、`font_sizes.py`、`version_check.py`、`check_submissions.py`、`clean-reviewer` |
+| `submit` | 送出那一段：能不能投的就緒判讀（重讀官方頁、截止時間換成你的時區、評分交 `clean-reviewer` 不自評）、從源檔建 Word 並回轉比對、照場域的計算方式算字數、對官方範本比格式、雙盲匿名檢查、上傳包與欄位清單；送出後歸檔確認信、寫送件紀錄、更新投稿台帳、主版號加一打 tag | `deadline.py`、`docx_roundtrip.py`、`word_count.sh`（＋`wordcount_approx.py`）、`template_diff.py`、`anon_check.py`、`font_sizes.py`、`ai_residue_scan.py`、`version_check.py`、`check_submissions.py`、`clean-reviewer` |
 
 ### 五個 subagent
 
@@ -193,10 +194,11 @@ field, language, and target journals. See `CLAUDE.md` (the installer) and `metho
 | `refs/refs_common.py` | 共用模組：BibTeX 解析、三道關卡比對、PDF 內容驗證，上面兩支靠它；比對前先做 NFKC 正規化並接回連字，中文標題直接比字串，首頁 arXiv 年份比書目晚兩年以上就降成 `LOW-CONFIDENCE`；不直接執行 | 不用（裝了 OpenCC 會順手做簡繁轉換再比對） |
 | `claims/uncited_claims_scan.py` | 沒掛引用的量化／因果／最高級宣稱（`.md`／`.tex`／`.qmd`，中英文都適用）；逐筆裁決後可加豁免註記 | 不用 |
 | `claims/overclaim_lint.py` | 過度宣稱候選（絕對化／程度誇大／證據強度／最高級，中英雙語詞表）；另抓兩類：「就作者所知／尚無研究」這類「沒人做過」的宣稱（旁邊有引註也照報，因為撐得起它的是檢索留痕，不是引註），以及引用要點、辦法、指引卻沒標年份的官方文件；只報不改，每筆人判「資料撐不撐得起」 | 不用 |
+| `residue/ai_residue_scan.py` | AI 留在稿件裡的字：聊天回覆句（「您說得對」「以下是修改後的版本」）、ChatGPT 引用標記（oaicite、turn0search0）、沒填的佔位符、「（已修改）」這類註記、排版後殘留的 Markdown 符號、看不見的字元；中英文都掃，源檔與 PDF、Word 都讀；`--added-from` 只看這一輪新增的行；引述模型輸出的句子可逐行豁免 | 不用（讀 PDF 需 poppler） |
 | `method/method_decision_check.py` | 方法決策備忘錄的格式閘門：有沒有真的比對過同類研究、每個宣稱有沒有對應的方法支撐；不判斷方法選得對不對 | 不用 |
 | `method/analysis_plan_check.py` | 資料收集前計畫的閘門：分析方法、樣本數依據、偏離登記等欄位齊不齊；這一關事後補不回來 | 不用 |
 | `method/tea_second_opinion.py` | 統計的第二意見：給它資料與研究設計，它自動挑並跑對應的檢定，用來對照你自己選的那個 | Tea（Python 3.10–3.13，會釘舊版 numpy／pandas，給它自己的虛擬環境） |
-| `regress/regress.py` | 文件回歸：照專案的 `regress.json` 掃全庫；內建懸空引用、個資、待辦、舊值復發、歸屬缺漏等規則，專案自訂規則用 `--extra my_rules.py` | 不用 |
+| `regress/regress.py` | 文件回歸：照專案的 `regress.json` 掃全庫；內建懸空引用、個資、待辦、舊值復發、歸屬缺漏、AI 殘留等規則，專案自訂規則用 `--extra my_rules.py` | 不用 |
 | `regress/dead_rule_check.py` | 規則健檢三項：哪條規則的主體其實沒有執行（設定是空的，一進來就 return）、哪條寫了卻沒註冊進 `RULES`、哪條呼叫了檔案裡不存在的函式 | 不用 |
 | `regress/rules.template.json`、`regress/numbers-ledger.template.md` | 回歸規則設定檔與數字帳本的空白模板 | — |
 | `rebuttal/check_response.py` | 回應信完整性：每點都答了嗎／說要改的真的改了嗎／不接受的有沒有依據 | 不用 |
@@ -208,7 +210,7 @@ field, language, and target journals. See `CLAUDE.md` (the installer) and `metho
 | `collab/source_trace.py` | 合作者稿逐句溯源：改寫後的每一句能不能指回原稿、對方回覆或計畫書；指不回來源的數字、方法詞、現場事實標紅，新增的文獻主張標橘 | 不用（讀 `.docx` 需 `python-docx`、讀 PDF 需 `pdftotext`） |
 | `collab/docx_diff.py` | 合作者改完傳回的 Word 沒開追蹤修訂時，拿你寄出的那份比對：逐段列出修改、新增、刪除、搬移（含表格儲存格、頁首頁尾、註腳），並回報對方留下的追蹤修訂與註解；`--out` 給人讀的清單、`--json` 給你逐條寫回源檔 | `pip install python-docx` |
 | `collab/coding_pack.py` | 第二編碼者判讀包：codebook 加上作答 CSV 變成一個離線網頁，一次看一筆、數字鍵勾代碼、最後匯出一份 CSV；`import` 轉回專案的 0／1 編碼表，`score` 算每個代碼的 Cohen's kappa、PABAK、盛行率與 bootstrap 信賴區間。網頁含受試者作答，只在本機開或直接交給編碼者 | `build`、`import` 不用；`score` 需 `numpy` |
-| `versioning/version_check.py` | 交付前查版號：`VERSION`、CHANGELOG 最上面一節、交付資料夾只放一版、PDF metadata 帶版號、送件版正文不印版號、已打 tag 的版號沒被重用；`VERSION` 改了卻沒重建交付檔報錯，源檔比交付檔新就提醒；最後印出交付檔的絕對路徑，回報時照抄 | 不用（查 PDF 需 poppler） |
+| `versioning/version_check.py` | 交付前查版號：`VERSION`、CHANGELOG 最上面一節、交付資料夾只放一版、PDF metadata 帶版號、送件版正文不印版號、已打 tag 的版號沒被重用、交付檔裡沒有 AI 殘留；`VERSION` 改了卻沒重建交付檔報錯，源檔比交付檔新就提醒；最後印出交付檔的絕對路徑，回報時照抄 | 不用（查 PDF 需 poppler） |
 | `submit/deadline.py` | 截止時間換成你的時區（AoE、PST／PDT、`UTC+8`、IANA 名稱都認，夏令時間照日期判斷），印出剩餘時間與提早 24 小時的建議送出時間 | 不用 |
 | `submit/docx_roundtrip.py` | 從源檔建好的 docx 轉回文字，逐句跟源檔比對（源檔有、docx 沒有／docx 有、源檔沒有），再掃殘留：沒解析的 `[@key]`、`??`、TODO、【待確認】、沒替換的 `{{`、Word 參照錯誤、連續空段落 | `brew install pandoc`（空段落檢查另需 `python-docx`） |
 | `submit/word_count.sh` | 叫 Microsoft Word 自己算字數（很多場域的上限就是照 Word 的計算方式），可順便讓 Word 輸出 PDF；只限 macOS＋Word，其他環境退回 `wordcount_approx.py` 並以離開碼 3 標明是概估 | macOS＋Microsoft Word |
@@ -287,7 +289,7 @@ field, language, and target journals. See `CLAUDE.md` (the installer) and `metho
 | 程式 | 哪裡用到 | 怎麼裝 |
 |------|----------|--------|
 | LanguageTool＋pandoc | `lt_check.sh` 英文文法（`paper-review` 第 3 層）；pandoc 另給 `submit` 建 Word 檔與 `docx_roundtrip.py`、`wordcount_approx.py` 讀 docx | `brew install languagetool pandoc`；n-gram 資料選配，放到 `$LT_NGRAMS` |
-| poppler（`pdftotext`、`pdfinfo`） | `ai_style_diag.py` 讀 PDF、`verify-citations` 讀文獻 PDF、`inbox_ingest.py` 與 `missing_refs.py` 驗內容、`source_trace.py` 讀 PDF、`version_check.py` 查 PDF | `brew install poppler` |
+| poppler（`pdftotext`、`pdfinfo`） | `ai_style_diag.py` 讀 PDF、`verify-citations` 讀文獻 PDF、`inbox_ingest.py` 與 `missing_refs.py` 驗內容、`source_trace.py` 讀 PDF、`version_check.py` 與 `ai_residue_scan.py` 查 PDF | `brew install poppler` |
 | numpy、Pillow（＋pymupdf） | `figure_a11y.py` | `pip install numpy pillow`（PDF 圖另加 `pymupdf`） |
 | pymupdf | `figure_check.py` 排好的 PDF 圖表檢查、`anon_check.py` 讀 PDF、`font_sizes.py` 量字級 | `pip install pymupdf` |
 | python-docx | `source_trace.py` 讀合作者的 Word 檔、`docx_diff.py` 比對傳回的 Word 檔、`template_diff.py` 比範本格式 | `pip install python-docx` |

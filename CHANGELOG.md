@@ -3,6 +3,17 @@
 版號採語意化版本（主版號．次版號．修訂號）：次版號加一表示方法、skill 或工具有新增或行為改變，修訂號加一表示只改文字、詞表或修正。
 Versions follow semantic versioning (major.minor.patch): a minor bump adds or changes a method, skill or tool; a patch bump changes only wording, term tables or fixes.
 
+## v1.15.0（2026-12-18）
+
+- 新增 `tools/residue/ai_residue_scan.py` 與 `method/AI_RESIDUE.md`：找出 AI 留在稿件裡、本來就不屬於稿件的字，例如「您說得對」「以下是修改後的版本」、ChatGPT 的引用標記（oaicite、turn0search0）、沒填的佔位符、「（已修改）」這類註記、排版後殘留的 Markdown 符號、看不見的字元。中英文都掃，讀 Markdown、Typst、LaTeX、Word 與 PDF；`--added-from` 只看某個版本之後新增的行；引述模型輸出的句子可以逐行豁免。
+  New `tools/residue/ai_residue_scan.py` and `method/AI_RESIDUE.md`: they find text an AI session left behind that was never part of the manuscript, such as "You're right" or "Here is the revised version", ChatGPT citation markers (oaicite, turn0search0), unfilled placeholders, "(revised)" notes, Markdown that survived typesetting and invisible characters. English and Chinese; reads Markdown, Typst, LaTeX, Word and PDF. `--added-from` looks only at the lines added since a given version, and quoted model output can be exempted line by line.
+- `version_check.py` 交付前會自動掃交付檔與送件檔，有 AI 殘留就擋下；讀不到的檔會提醒，不當成乾淨。既有專案升級後，第一次跑可能會多報以前沒查的問題。
+  `version_check.py` now scans the delivered and submission files and fails when AI residue is found; a file it cannot read is reported, not passed. Existing projects may see findings on the first run that were not checked before.
+- `regress.py` 新增規則 R7，預設開啟，檢查交付文字裡的 AI 殘留；設定檔寫 `"ai_residue": false` 可以關掉。
+  `regress.py` gains rule R7, on by default, which checks the delivered text for AI residue; `"ai_residue": false` in the config switches it off.
+- `co-author`、`paper-review`、`submit` 在寫完、每輪修改後、交付前各加一道掃描；`doc-regress` 開頭補上「對話壓縮後重新叫一次」的提醒。
+  `co-author`, `paper-review` and `submit` run the scan when a draft is written, after each revision round and before delivery; `doc-regress` gains the reminder to invoke it again after a conversation is compacted.
+
 ## v1.14.0（2026-12-06）
 
 - `retraction_scan.py` 遇到 Crossref 回 429 或 503（Crossref 會自動限流）時，照 `Retry-After` 等待，沒有就等 2、4、8、16 秒，最多試五次；逾時或網路錯誤試三次。之前第一次被擋就標成 `API_ERROR`。

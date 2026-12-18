@@ -22,6 +22,9 @@ What is checked:
   - the delivered files are not older than VERSION (bumped but not rebuilt = FAIL) or than
     any manuscript source file (.md .typ .qmd .tex .bib .csl .yaml; notes, ledgers and the
     changelog do not count) (edited but maybe not rebuilt = WARN)
+  - no text left behind by an AI session in the delivered and submission files: chat replies,
+    tool citation markers, unfilled placeholders = FAIL, the uncertain kinds = WARN
+    (tools/residue/ai_residue_scan.py; reports written for the author are left out by name)
   - at the end it prints the absolute path of every delivered file: quote those lines when
     reporting a delivery, so nobody has to ask "where is the file, is it the latest one?"
 
@@ -39,6 +42,13 @@ import os
 import re
 import subprocess
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "residue"))
+try:
+    import ai_residue_scan as residue
+except ImportError:
+    residue = None   # reported as a WARN, never as a pass
 
 SEMVER = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 LEGACY = re.compile(r"^(\d+)\.(\d+)$")
@@ -89,6 +99,39 @@ def pdf_text(path):
         return subprocess.run(["pdftotext", path, "-"], capture_output=True, text=True, timeout=60).stdout
     except Exception:
         return None
+
+
+def residue_check(delivered, submissions):
+    """Scan the delivered files for AI residue. A file that cannot be read is a WARN, not a pass."""
+    if residue is None:
+        WARN.append("tools/residue/ai_residue_scan.py not found: the delivery was not scanned for AI residue")
+        return
+    seen, left_out = set(), []
+    for f in [os.path.realpath(s) for s in submissions] + delivered:
+        name = os.path.basename(f)
+        if f in seen or os.path.splitext(f)[1].lower() not in residue.TEXT_EXT | residue.RENDERED_EXT:
+            continue
+        seen.add(f)
+        if f in delivered and residue.SKIP_NAME.search(name):
+            left_out.append(name)
+            continue
+        try:
+            hits = residue.scan_file(f)
+        except Exception as e:  # noqa: BLE001 (any unreadable file has to surface)
+            WARN.append(f"{name} was not scanned for AI residue ({str(e)[:80]}): scan or read it by hand")
+            continue
+        bad = [h for h in hits if h["level"] == residue.FAIL]
+        maybe = [h for h in hits if h["level"] == residue.WARN]
+        if bad:
+            FAIL.append(f"{name} has {len(bad)} piece(s) of AI residue (line {bad[0]['line']}: "
+                        f"\"{bad[0]['match'][:40]}\"): run ai_residue_scan.py, fix the source and rebuild")
+        elif maybe:
+            WARN.append(f"{name} has {len(maybe)} possible piece(s) of AI residue to judge "
+                        f"(line {maybe[0]['line']}: {maybe[0]['category']})")
+        else:
+            OK.append(f"{name} has no known AI residue")
+    if left_out:
+        OK.append("not scanned for AI residue (written for the author): " + ", ".join(left_out))
 
 
 def git(root, *args):
@@ -208,6 +251,8 @@ def main():
                         "a submission copy carries the version only in its file name and metadata")
         else:
             OK.append(f"submission copy {os.path.basename(s)} has no version in its body")
+
+    residue_check(DELIVERED, a.submission)
 
     gr = git(root, "rev-parse", "--show-toplevel")
     if ver and gr:

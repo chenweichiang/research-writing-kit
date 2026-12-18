@@ -10,8 +10,8 @@
   "dash_chars": ["\u2014", "\u2015", "\u2e3a", "\u2e3b"],
   "_dash_chars": "check 3 counts these in added lines: em dash, horizontal bar, two- and three-em dash. The en dash (ranges like 2-4) is not counted.",
 
-  "localize_exclude": ["tools/zh-tw/zh_tw_terms.tsv"],
-  "_localize_exclude": "check 4 skips these paths: the term table lists mainland terms on purpose.",
+  "localize_exclude": ["tools/zh-tw/zh_tw_terms.tsv", "tools/residue/ai_residue_scan.py"],
+  "_localize_exclude": "check 4 skips these paths: the term table lists mainland terms on purpose, and the residue scanner has to match chat replies that contain them.",
 
   "privacy_skip_files": ["tools/dev/release_check.json"],
   "_privacy_skip_files": "check 5 skips these paths: this file spells out the patterns it searches for.",

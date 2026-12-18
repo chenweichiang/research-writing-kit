@@ -100,6 +100,9 @@ which degrade with a clear message instead of failing silently:
   paragraphs). Deliver only on exit 0.
   *Lite:* convert the docx to text (any converter) and read it against the source
   section by section; grep the text for `[@`, `??`, `TODO`, `{{`, `【待確認】`.
+- **AI residue:** `python3 tools/residue/ai_residue_scan.py built.docx output.pdf`. Clear
+  every FAIL before sending (chat replies, tool citation markers, placeholders, unconverted
+  Markdown; `method/AI_RESIDUE.md`). `version_check.py` scans the delivered files again.
 - **Word count:** `bash tools/submit/word_count.sh built.docx [--pdf out.pdf]`.
   **macOS + Microsoft Word only**; it drives Word through osascript (the PDF option also
   goes through Word, saving inside Word's sandbox first, because saving straight outside

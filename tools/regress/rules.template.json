@@ -21,6 +21,9 @@
   "internal_suspect": "(?i:not yet (?:finali[sz]ed|complete[d]?|confirmed)|subagent|skeleton file)|(?:尚未|仍待)(?:完成|審定|補上|確認|進行)|子代理|骨架",
   "_internal_suspect": "regex; matches are WARN with context, not FAIL: these phrases are usually process talk leaking from your notes, but can be real prose (\"the second coder coded independently\" must not trip it). null to switch off.",
 
+  "ai_residue": true,
+  "_ai_residue": "R7: chat replies, AI tool markers and unfilled placeholders in delivered text FAIL; uncertain kinds WARN. Exempt a line with 'residue-ok: reason' in a comment. false switches it off.",
+
   "pii_patterns": [
     ["e-mail address", "[\\w.+-]+@[\\w-]+\\.[\\w.]+"],
     ["Taiwan national ID", "\\b[A-Z][12]\\d{8}\\b"],

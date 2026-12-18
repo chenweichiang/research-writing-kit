@@ -313,6 +313,9 @@ anti-homogenization point). Follow `venue-notes.md` for structure and format.
   written, and an unsupported absolute is a substantive fault, not a stylistic one.
   Report-only: keep what the evidence carries (real 0/72 or 100% results are data),
   converge the rest.
+- **AI residue, both branches** (`tools/residue/ai_residue_scan.py`, `method/AI_RESIDUE.md`):
+  chat replies, tool markers, placeholders and revision notes that were never part of the
+  text. Run it when the draft is written and after every paste from a subagent or a chat.
 
 ## Phase 5.5: Native polish (both languages; after the toolchain passes, before Phase 6)
 
@@ -435,7 +438,9 @@ reading a draft for its argument, still has a place after this phase.
        STROBE / PRISMA / GRAMMS), the completed checklist is an attachment.
 3. Language toolchain clean (per language) **and every overclaim candidate
    adjudicated**: kept with its evidence, or converged; this reruns every delivery,
-   because each round of new prose brings new absolutes. For English, the de-cadencing
+   because each round of new prose brings new absolutes. **No AI residue** in the source
+   or in the typeset PDF (`tools/residue/ai_residue_scan.py`): unconverted Markdown and
+   unfilled template fields only show after typesetting. For English, the de-cadencing
    pass (`agents/de-cadencing-scholar.md`) after the fingerprint tools are green and
    after the Phase 5.5 native polish, followed by a register re-measure.
 4. **A clean second-pass review** with no drafting context, reviewer's eyes, and
@@ -468,6 +473,8 @@ The author reads the complete draft and says what to change.
 - **Any newly written paragraph → re-run the uncited-claims scan.** New prose almost
   always brings new uncited claims; the waivers you added last round only cover the
   old sentences.
+- **Every round → scan the new lines for AI residue** (`ai_residue_scan.py <draft>
+  --added-from <last version tag>`): this is when chat replies and "(revised)" notes get in.
 - **Close every round by writing back** to `skeleton.md`'s `## Progress` block:
   what changed, why, what's left. Phase 7 has the most rounds and the most session
   boundaries; this is where drift accumulates (Iron Rule 8).
