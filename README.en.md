@@ -283,7 +283,7 @@ These are your files. They live in your paper folder; this repo never holds them
 | Tool | Purpose | How to get it |
 |------|---------|---------------|
 | Claude Code | Runs the whole method: interviews you, finds literature, builds the skeleton, writes the draft, checks its own work | [claude.com/claude-code](https://claude.com/claude-code) (needs a paid Claude plan: Pro, Max, Team, or API billing) |
-| Python 3.9 or newer | Runs the bundled local checking tools (CI tests on 3.9 and 3.13) | macOS: install the Xcode Command Line Tools first (`xcode-select --install`) or `brew install python`; most Linux distributions ship it; Windows: download the installer from python.org |
+| Python 3.9 or newer | Runs the bundled local checking tools (CI tests on 3.9, 3.13, 3.14 and 3.15) | macOS: install the Xcode Command Line Tools first (`xcode-select --install`) or `brew install python`; most Linux distributions ship it; Windows: download the installer from python.org |
 | git | Downloads and updates this repo (`git clone` / `git pull`) | On macOS it comes with the Xcode Command Line Tools; or use Download ZIP on the GitHub page (no one-line updates afterwards) |
 
 ### Optional local programs (which feature uses it, how to install)

@@ -22,7 +22,7 @@ python -m pytest tests -q
 python tools/dev/release_check.py --base origin/main
 ```
 
-Some tests also need pandoc, poppler and exiftool; without them those tests are skipped locally. CI installs everything, runs the tests on Python 3.9 and 3.13, and fails if any test is skipped. The release check rejects em dashes and mainland-Mandarin terms in added lines, e-mail addresses and home-directory paths anywhere, and skill or agent files whose frontmatter does not parse.
+Some tests also need pandoc, poppler and exiftool; without them those tests are skipped locally. CI installs everything, runs the tests on Python 3.9, 3.13, 3.14 and 3.15, and fails if any test is skipped. The release check rejects em dashes and mainland-Mandarin terms in added lines, e-mail addresses and home-directory paths anywhere, and skill or agent files whose frontmatter does not parse.
 
 Conventions:
 
@@ -57,7 +57,7 @@ python -m pytest tests -q
 python tools/dev/release_check.py --base origin/main
 ```
 
-有些測試另外需要 pandoc、poppler 與 exiftool，本機沒裝時這些測試會略過。CI 會全部裝好，在 Python 3.9 與 3.13 上各跑一次，有任何測試被略過就算失敗。發版檢查會擋：新增行裡的長破折號與大陸用語、任何位置的電子郵件地址與家目錄路徑，以及 frontmatter 解析不了的 skill 與 agent 檔。
+有些測試另外需要 pandoc、poppler 與 exiftool，本機沒裝時這些測試會略過。CI 會全部裝好，在 Python 3.9、3.13、3.14 與 3.15 上各跑一次，有任何測試被略過就算失敗。發版檢查會擋：新增行裡的長破折號與大陸用語、任何位置的電子郵件地址與家目錄路徑，以及 frontmatter 解析不了的 skill 與 agent 檔。
 
 慣例：
 

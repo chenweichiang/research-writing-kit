@@ -279,7 +279,7 @@ field, language, and target journals. See `CLAUDE.md` (the installer) and `metho
 | 工具 | 用途 | 怎麼取得 |
 |------|------|----------|
 | Claude Code | 整套方法的執行者：訪談你、找文獻、架骨架、寫稿、自我檢查 | [claude.com/claude-code](https://claude.com/claude-code)（需付費 Claude 方案：Pro／Max／Team 或 API 計費） |
-| Python 3.9 或更新 | 跑隨包附的本機檢查工具（CI 在 3.9 與 3.13 上測） | macOS 要先裝 Xcode Command Line Tools（`xcode-select --install`）或 `brew install python`；Linux 多數發行版內建；Windows 到 python.org 抓安裝檔 |
+| Python 3.9 或更新 | 跑隨包附的本機檢查工具（CI 在 3.9、3.13、3.14 與 3.15 上測） | macOS 要先裝 Xcode Command Line Tools（`xcode-select --install`）或 `brew install python`；Linux 多數發行版內建；Windows 到 python.org 抓安裝檔 |
 | git | 下載與更新這個 repo（`git clone` / `git pull`） | macOS 裝 Xcode Command Line Tools 就有；或用 GitHub 頁面的 Download ZIP（之後無法一鍵更新） |
 
 ### 選配的本機程式（哪個功能用到、怎麼裝）
