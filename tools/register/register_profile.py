@@ -395,8 +395,14 @@ def _lines_arg(s):
         return None
     out = []
     for part in s.split(","):
-        a, _, b = part.partition("-")
-        out.append((int(a), int(b or a)))
+        a, dash, b = part.partition("-")
+        try:
+            lo, hi = int(a), int(b if dash else a)   # "40-" is an error, not "line 40 only"
+            if hi < lo:
+                raise ValueError(part)
+        except ValueError:
+            raise argparse.ArgumentTypeError(f'--lines takes ranges such as 40-120,130-150; cannot read "{part}"')
+        out.append((lo, hi))
     return out
 
 
@@ -782,7 +788,7 @@ def main():
     ap.add_argument("--corpus", help="baseline corpus dir (default: $ZH_CORPUS_DIR for zh, $CORPUS_DIR for en)")
     ap.add_argument("--venue", help="compare against this venue folder only (falls back to the whole "
                                     "corpus under 30 papers)")
-    ap.add_argument("--lines", help="the editor's line range, e.g. 40-120,130-150 (instances and "
+    ap.add_argument("--lines", type=_lines_arg, help="the editor's line range, e.g. 40-120,130-150 (instances and "
                                     "per-range targets are computed for it)")
     ap.add_argument("--out", help="write the deviation list here (default: print)")
     ap.add_argument("--exemplars", type=int, default=0, help="also pick N same-field paragraphs as a "
@@ -810,7 +816,7 @@ def main():
     if a.json:
         print(json.dumps(prof, ensure_ascii=False, indent=1))
     else:
-        md = deviation_md(prof, raw, _lines_arg(a.lines), Path(a.draft).name)
+        md = deviation_md(prof, raw, a.lines, Path(a.draft).name)
         if a.out:
             Path(a.out).write_text(md + "\n", encoding="utf-8")
             print(f"Deviation list -> {a.out}")

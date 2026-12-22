@@ -28,6 +28,7 @@ Three dispositions per finding:
 Adjudicated sentences are silenced with a WAIVER so they do not come back next run:
   Markdown / qmd :  <!--uncited-ok: own data analysis/run3.csv-->
   LaTeX          :  % uncited-ok: own data analysis/run3.csv
+  Typst          :  // uncited-ok: own data analysis/run3.csv
 Put the waiver at the end of the sentence's line, or alone on the next line.
 The reason is mandatory; an empty waiver does nothing.
 
@@ -45,19 +46,27 @@ import sys
 
 # ── Citation markers: any one of these means "cited" and the sentence is skipped ──
 PARTICLE = r"(?:(?:von|van|der|den|de|du|da|di|dos|del|della|la|le|bin|ibn|ter|ten)\s+){0,2}"
+# Common Chinese surnames, used to tell 王小明（2020） from 第三屆雙年展（2020）.
+SURNAMES = ('王李張劉陳楊黃趙吳周徐孫馬朱胡郭何林高羅鄭梁謝宋唐許鄧馮韓曹曾彭蕭蔡潘田董袁于余葉蔣杜蘇魏程呂丁沈任姚盧傅鍾姜崔譚廖范汪陸金石戴賈韋夏邱方侯鄒熊孟秦白江閻薛尹段雷'
+            '黎史龍陶賀顧毛郝龔邵萬錢嚴賴覃洪武莫孔湯向常溫康施文牛樊葛邢安齊易喬伍龐顏倪莊聶章魯岳翟殷詹申歐耿關蘭焦俞左柳甘祝包寧尚符舒阮柯紀梅童凌畢單裴霍塗成苗谷盛曲翁冉駱藍路游辛管柴蒙鮑華喻祁蒲房滕屈饒解牟艾尤時穆農司卓古吉繆簡車項連巫褚')
 CITE_PATTERNS = [
     r'\\(?:cite|citep|citet|citeauthor|citeyear|autocite|parencite|footcite|textcite)\s*(?:\[[^\]]*\])*\s*\{[^}]*\}',
     r'\[[^\]\n]*@[-\w:.]+[^\]\n]*\]',            # pandoc [@key] / [-@key; @key2]
     r'(?<![\w@])@[-\w:.]{2,}',                    # pandoc inline @key
     r'\[(?:\s*\d+\s*[,;–—-]?)+\]',                # numeric [1] [1,2] [1-3]
-    r'\([^)]*[A-Z][^)]*,\s*(?:1[6-9]|20)\d{2}[a-z]?[^)]*\)',          # APA (Chen, 2026)
+    r'[（(][^）)]*[A-Z][^）)]*[,，]\s*(?:1[6-9]|20)\d{2}[a-z]?[^）)]*[）)]',  # APA (Chen, 2026) / （Chen，2026）
+    r'#?\bcite\(\s*<[^>]+>',                      # Typst #cite(<key>, supplement: [...])
     # Chicago/Harvard author-year WITHOUT comma: (Dunne and Raby 2013), (Jansen 1990; Esparza 2013).
     # Without this pattern every such citation is reported as an uncited claim.
     # Surnames may carry lowercase particles (von Uexküll / van der Waals / de Certeau).
     r'\((?:' + PARTICLE + r'[A-Z][\w\'’.-]+(?:\s+(?:and|&)\s+' + PARTICLE + r'[A-Z][\w\'’.-]+)?'
     r'(?:\s+et\s+al\.?)?,?\s+(?:1[6-9]|20)\d{2}[a-z]?(?:\s*[;,]\s*)?)+[^)]{0,25}\)',
-    r'(?<![@\w])[A-Z][\w\'’-]+(?:\s+(?:and|&)\s+[A-Z][\w\'’-]+|\s+et\s+al\.)?\s*\((?:1[6-9]|20)\d{2}[a-z]?\)',  # Chen et al. (2026)
-    r'[（(][^）)]{0,30}[\u4e00-\u9fff]{2,}[^）)]{0,10}[，,]\s*(?:1[6-9]|20)\d{2}[^）)]{0,10}[）)]',  # （陳，2026）
+    r'(?<![@\w])[A-Z][\w\'’-]+(?:\s+(?:and|&)\s+[A-Z][\w\'’-]+|\s+et\s+al\.|\s*等人?)?\s*[（(](?:1[6-9]|20)\d{2}[a-z]?[）)]',  # Chen et al. (2026) / Chen 等人（2026）
+    # Narrative Chinese: 王小明（2020）, 王小明與李大華（2020）, 教育部（2020）. Limited to common
+    # surnames and institution suffixes, or 第三屆雙年展（2020） would count as a citation.
+    r'(?:[' + SURNAMES + r'][\u4e00-\u9fff]{1,2}(?:等人?)?|[\u4e00-\u9fff]{2,}(?:部|署|局|處|委員會|基金會|中心|協會|學會))'
+    r'\s*[（(](?:1[6-9]|20)\d{2}[a-z]?[）)]',
+    r'[（(][^）)]{0,30}[\u4e00-\u9fff]+[^）)]{0,10}[，,]\s*(?:1[6-9]|20)\d{2}[^）)]{0,10}[）)]',  # （陳，2026）
     r'<!--\s*ref:[^>]+-->',
 ]
 CITE_RE = re.compile('|'.join(CITE_PATTERNS))
@@ -71,7 +80,8 @@ QUANT = [
     (r"\b(?:Cohen'?s\s+d|η²|eta2|ω²|R²|R2|OR|RR|HR)\s*=\s*[-−]?\.?\d", 'effect size'),
     (r'(?<![A-Za-z])(?:d|g|r|β|beta)\s*=\s*[-−]?\s*\.?\d', 'effect size'),
     (r'\d+\s*%\s*CI|信賴區間', 'confidence interval'),
-    (r'\d+(?:\.\d+)?\s*(?:倍|×|x)(?![\w])', 'multiple'),
+    # Dimensions (600 × 800), 2×2 tables, 3 × 10⁵ and the X that ends an ORCID are not multiples.
+    (r'(?<![\d×x-])\d+(?:\.\d+)?\s*(?:倍|×(?!\s*\d)|x(?!\s*\d))(?![\w])', 'multiple'),
     (r'(?:提升|下降|增加|減少|改善|降低)[^。！？]{0,12}\d+(?:\.\d+)?\s*[%倍]?', 'change magnitude'),
     (r'\b(?:improv|increas|decreas|reduc|outperform)\w*\b[^.!?]{0,25}\d+(?:\.\d+)?\s*%?', 'change magnitude'),
     (r'\d+(?:\.\d+)?\s*(?:ms|s|sec|min|hr)\b', 'measurement'),
@@ -88,7 +98,8 @@ CAUSAL = [
     (r'導致|造成|使得|致使|促使|引發|催生', 'causal verb (zh)'),
 ]
 SUPER = [
-    (r'\bthe\s+(?:first|only|largest|smallest|earliest|best|highest|lowest)\b', 'superlative'),
+    # "the first author" names a person; it does not claim priority.
+    (r'\bthe\s+(?:first(?!\s+authors?\b)|only|largest|smallest|earliest|best|highest|lowest)\b', 'superlative'),
     (r'\bfor\s+the\s+first\s+time\b', 'first time'),
     (r'\bunprecedented\b|\bnever\s+before\b', 'unprecedented'),
     (r'\bto\s+(?:our|the)\s+knowledge\b|\bno\s+prior\s+work\b', 'to our knowledge'),
@@ -98,7 +109,7 @@ SUPER = [
 ]
 CATEGORIES = [('quant', QUANT), ('causal', CAUSAL), ('super', SUPER)]
 
-WAIVER_RE = re.compile(r'(?:<!--|%)\s*uncited-ok\s*:\s*(?P<reason>[^\n>]*?)\s*(?:-->|$)', re.M)
+WAIVER_RE = re.compile(r'(?:<!--|%|(?<!:)//)\s*uncited-ok\s*:\s*(?P<reason>[^\n>]*?)\s*(?:-->|$)', re.M)
 SKIP_HEADINGS = re.compile(
     r'^\s*(?:#{1,6}\s*)?(?:references?|bibliography|works\s+cited|參考文獻|引用文獻|附錄|acknowledg\w*|致謝)\s*$',
     re.I)
@@ -141,7 +152,7 @@ def mask_balanced(text, head_pattern):
     return ''.join(out)
 
 
-def strip_noise(raw, tex=False):
+def strip_noise(raw, ext=''):
     """Mask regions that must not be scanned (same-length, offsets preserved):
     comments, code, display math, bibliography, figure paths, table column specs."""
     t = raw
@@ -167,10 +178,13 @@ def strip_noise(raw, tex=False):
     t = re.sub(r'\\[()\[\]]', '  ', t)                                     # \( \) \[ \] → 2 blanks
     t = re.sub(r'(?<!\\)\$', ' ', t)                                       # $ → 1 blank
     t = mask(t, r'(?s)\\begin\{thebibliography\}.*?\\end\{thebibliography\}')
-    if tex:
-        # LaTeX comments (\% is not one). Only for .tex: in markdown `%` is literal, and
+    if ext in ('.tex', '.latex', '.ltx'):
+        # LaTeX comments (\% is not one). Only for LaTeX: in markdown and Typst `%` is literal, and
         # masking to end-of-line there ate every "23%" and glued sentences together.
         t = mask(t, r'(?m)(?<!\\)%.*$')
+    elif ext == '.typ':
+        t = mask(t, r'(?s)/\*.*?\*/')
+        t = mask(t, r'(?m)(?<!:)//.*$')                                    # the // of a URL is not a comment
     t = mask(t, r'\\(?:includegraphics|input|include|label|ref|url|href)\s*(?:\[[^\]]*\])?\{[^}]*\}')
     t = mask(t, r'!?\[[^\]]*\]\([^)]*\)')                                  # markdown images / links
     t = mask_balanced(t, r'\\begin\{(?:longtable|tabular\*?|tabularx|array)\}(?:\[[^\]]*\])?(?:\{[^{}]*\})?')
@@ -247,7 +261,7 @@ def waived_lines(raw):
 
 def scan(path, only=None):
     raw = open(path, encoding='utf-8').read()
-    clean = strip_noise(raw, tex=path.lower().endswith(('.tex', '.latex')))
+    clean = strip_noise(raw, os.path.splitext(path)[1].lower())
     secs = section_index(clean)
     # Headings are not claims but glue onto the next sentence (single newline after
     # them). Index sections first, then mask headings same-length.
@@ -323,13 +337,14 @@ def report(res):
           "source (numbers ledger)  (3) soften the wording")
     print("Then waive the line (reason mandatory):")
     print("  Markdown/qmd  <!--uncited-ok: own data analysis/run3.csv-->")
-    print("  LaTeX         % uncited-ok: own data analysis/run3.csv\n")
+    print("  LaTeX         % uncited-ok: own data analysis/run3.csv")
+    print("  Typst         // uncited-ok: own data analysis/run3.csv\n")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--src', required=True, help='manuscript: .tex / .qmd / .md / .txt')
+    ap.add_argument('--src', required=True, help='manuscript: .tex / .qmd / .md / .typ / .txt')
     ap.add_argument('--json', help='write the JSON report here')
     ap.add_argument('--only', nargs='*', choices=['quant', 'causal', 'super'],
                     help='report only these categories (default: all)')

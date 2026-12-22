@@ -33,6 +33,8 @@ Gotchas:
     2026).
   - OpenAlex has been usage-metered (with a daily free quota) since Feb 2026; 429 = quota wall,
     resets midnight UTC — do not read it as "no results."
+  - Without OPENALEX_API_KEY OpenAlex answers 401 past the first 200 papers; a larger --limit then
+    uses the first page and says so.
   - "distinct citing venues" is only a rough proxy for "cited by different camps," not a
     replacement for reading the papers.
   - --email is required (or set the OPENALEX_MAILTO environment variable) so OpenAlex can put you
@@ -79,6 +81,8 @@ def get(url, email, retries=2):
         except urllib.error.HTTPError as e:
             if e.code == 429:
                 sys.exit("OpenAlex 429: today's quota is used up (resets midnight UTC) — not \"no results\"")
+            if e.code == 401:
+                raise
             if i == retries:
                 raise
         except urllib.error.URLError:
@@ -104,7 +108,14 @@ def fetch_query(query, from_year, to_year, limit, email):
     while len(works) < limit and cursor:
         url = (f"{OA}/works?filter={urllib.parse.quote(','.join(flt), safe=':,')}"
                f"&select={SELECT}&per-page={min(200, limit)}&cursor={urllib.parse.quote(cursor)}")
-        d = get(url, email)
+        try:
+            d = get(url, email)
+        except urllib.error.HTTPError as e:
+            if e.code == 401 and works:
+                print(f"OpenAlex gives only the first page without a key: the map uses {len(works)} of the "
+                      f"{limit} papers asked for. Set OPENALEX_API_KEY (free account) for the rest.", file=sys.stderr)
+                break
+            raise
         works += d.get("results", [])
         cursor = (d.get("meta") or {}).get("next_cursor")
         if not d.get("results"):

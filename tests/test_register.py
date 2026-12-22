@@ -1,6 +1,7 @@
 """tools/register (register_profile, polish_check), tools/zh-tw/zh_register, the register
 options of the English corpus tools, and voice_lint's paper mode. Every corpus and draft here
 is synthetic: generated from fixed word lists, never real writing."""
+import argparse
 import json
 
 import pytest
@@ -250,3 +251,11 @@ def test_register_profile_says_which_reason_en(en_corpus, tmp_path):
     assert r.returncode != 0 and "words of prose" in r.stderr, r.stderr
     r = run_tool("register/register_profile.py", short, "--lang", "en", "--no-biber", env={"CORPUS_DIR": ""})
     assert r.returncode != 0 and "no English corpus folder" in r.stderr, r.stderr
+
+
+def test_register_profile_lines_argument_is_validated():
+    rp = load_tool("register/register_profile.py")
+    assert rp._lines_arg("40-120,130") == [(40, 120), (130, 130)]
+    for bad in ("-", "-20", "40-", "120-40", "x"):
+        with pytest.raises(argparse.ArgumentTypeError):
+            rp._lines_arg(bad)

@@ -27,6 +27,8 @@ Mechanical checks:
   6. White-background raster charts with effective dpi > 600 look shrunk (the text inside a
      raster cannot be measured, so the font size is estimated assuming 300 dpi output);
      >= 900 dpi and narrower than 60% of the column = red
+  7. Body-size text below the bottom of the text block = red (typically a table taller than a
+     page that is not allowed to break)
 
 Review material: with --out, every figure is cropped to PNG (caption included, 150 dpi)
 together with _review_checklist.md for whoever looks at the images (text touching lines or
@@ -120,6 +122,29 @@ def body_column(doc, page_lines=None):
     if len(wide) < 5:
         return None
     return (statistics.mode(round(r.x0) for r in wide), statistics.mode(round(r.x1) for r in wide), body)
+
+
+def text_bottom_overflow(all_lines, body, page_h, near_edge=45):
+    """Pages where body-size text runs below the text block: [(page index, pt below, that line)].
+    A table taller than a page and not allowed to break pushes its last rows into the bottom
+    margin or off the paper; the text still extracts and no figure is out of bounds, so nothing
+    else here notices. Lines made only of digits are page numbers and are skipped.
+    The bottom of the text block is the k-th lowest last line over all pages (k = a tenth of the
+    pages plus one, at least 2): with a median, a document full of tables and loose page ends
+    reports its properly filled pages. The line must also sit within near_edge pt of the paper
+    edge."""
+    low = {}
+    for i, lines in enumerate(all_lines):
+        ls = [tx for tx in lines if abs(tx["size"] - body) < 0.3
+              and not re.fullmatch(r"[\d\s\-–\u2014/]+", tx["text"])]
+        if ls:
+            low[i] = max(ls, key=lambda tx: tx["bbox"].y1)
+    if len(low) < 3:
+        return []
+    ys = sorted((tx["bbox"].y1 for tx in low.values()), reverse=True)
+    base = ys[max(2, len(ys) // 10 + 1) - 1]
+    return [(i, tx["bbox"].y1 - base, tx["text"]) for i, tx in low.items()
+            if tx["bbox"].y1 - base > body * 1.5 and page_h - tx["bbox"].y1 < near_edge]
 
 
 def visible_drawings(page):
@@ -230,6 +255,9 @@ def check(pdf, out=None, min_pt=6.0, min_dpi=200):
     red, warn, caps, refs, crops = [], [], {}, {}, []
     all_lines = [lines_of(p) for p in doc]       # text extraction is the slowest step; do it once
     col = body_column(doc, all_lines)
+    for i, over, text in text_bottom_overflow(all_lines, col[2], doc[0].rect.height) if col else []:
+        red.append(f"p.{i + 1} text runs about {over:.0f} pt below the text block (\"{text[:20]}\"): usually a table "
+                   "taller than a page that cannot break; let it break across pages or change the column widths")
     for pno in range(doc.page_count):
         page = doc[pno]
         lines = all_lines[pno]

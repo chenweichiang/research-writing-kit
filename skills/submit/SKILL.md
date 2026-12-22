@@ -1,6 +1,6 @@
 ---
 name: submit
-description: "The last mile before a paper, proposal or application goes out, and the wrap-up after it does. Readiness verdict (re-read the official page, convert the deadline to the author's timezone, scoring by a clean reviewer, never self-scored), Word delivery (build from source, round-trip text comparison, venue-style word count, author to-dos in a separate file), format diff against the official template docx, double-blind anonymization check (author fields, file properties, tracked changes, image EXIF), upload package and field checklist, then after submission: confirmation e-mail, submission record, ledger, calendar dates, major version bump and tag. Use when the author says: can I submit this, is it ready, score it, what is still missing, make the Word version, compare with the official template, does the format match the sample, anonymization check, prepare the upload, what time is the deadline in my timezone, I submitted it, wrap up. Drafting and draft-level checks: co-author (Phase 6); check without editing: paper-review; reviews came back: rebuttal."
+description: "The last mile before a paper, proposal or application goes out, and the wrap-up after it does. Readiness verdict (re-read the official page, convert the deadline to the author's timezone, scoring by a clean reviewer, never self-scored), Word delivery (build from source, round-trip text comparison, venue-style word count, author to-dos in a separate file), format diff against the official template docx, double-blind anonymization check (author fields, file properties, tracked changes, image EXIF), upload package and field checklist, filling in the online system once the author has logged in (never pressing submit), then after submission: confirmation e-mail, submission record, ledger, calendar dates, major version bump and tag. Use when the author says: can I submit this, is it ready, score it, what is still missing, make the Word version, compare with the official template, does the format match the sample, anonymization check, prepare the upload, I am logged in so fill in the form or replace the file, what time is the deadline in my timezone, I submitted it, wrap up. Drafting and draft-level checks: co-author (Phase 6); check without editing: paper-review; reviews came back: rebuttal."
 ---
 
 # submit: readiness, Word delivery, wrap-up after sending
@@ -47,8 +47,12 @@ which degrade with a clear message instead of failing silently:
    words. `word_count.sh` asks Word itself (macOS + Word only). Where Word is unavailable
    the only number available is approximate (exit 3), and it must be reported as
    **approximate**.
-4. **Only the author uploads, fills in system fields, presses submit, signs or pays.**
-   Claude prepares the files and the field checklist, and does the wrap-up afterwards.
+4. **Only the author logs in, presses submit, ticks declarations made in their name, signs
+   or pays.** Filling in fields and replacing files is different: when the author has
+   logged in, has a browser Claude can operate, and asks for it, Claude does it by
+   `method/FORM_FILLING.md` (read it before touching the page). Otherwise Claude prepares
+   the files and the field checklist for the author to paste, and does the wrap-up
+   afterwards.
 5. **A delivered file carries no author to-dos.** No `【待確認】`, TODO, unresolved
    `[@key]`, or `??` inside it. Anything the author must do goes into a separate
    `author-todo.md`.
@@ -78,7 +82,7 @@ which degrade with a clear message instead of failing silently:
    |---|---|
    | **Hard requirements, one by one** | Every rule on the official page (word count, pages, format, file types, anonymization, declarations, attachments): meets / does not meet / could not find, with the measured value and how it was measured. Where a minimum font size is set, measure the PDF with `python3 tools/submit/font_sizes.py manuscript.pdf --min <pt> --skip-first <cover pages>`: tables, captions, the reference list and text inside figures all count. If anything is below the minimum, do not write "meets"; list the elements and their share for the author to decide (one proposal was judged compliant from the body text alone while over a third of its characters were under 12 pt). *Lite:* say the sizes were not measured |
    | **Blockers** | What prevents submission if not fixed (over the limit, anonymity leak, missing mandatory declaration, template mismatch); write "none" if none |
-   | **Only the author can do** | Signatures, payment, system fields, co-author consent, ethics approval number, membership proof ... itemized |
+   | **Only the author can do** | Logging in, pressing submit, declarations, signatures, payment, co-author consent, ethics approval number, membership proof ... itemized |
    | **Timeline** | Deadline (original timezone and the author's), suggested submit time, how long each item takes, by when the author must reply |
 
    Put `clean-reviewer`'s score and main weaknesses after the four sections, labelled as a
@@ -161,7 +165,8 @@ Before sending, assemble in the project's `latest/` folder and report the full p
   16 characters of its SHA-1 so they can be matched after submission.
 - `submission-fields.md`: every field the system asks for (title, abstract, keywords,
   category, author data, declaration ticks, cover letter), written out field by field with
-  the character limits beside them, for the author to paste.
+  the character limits beside them, for the author to paste, or for Claude to fill in once
+  the author has logged in (`method/FORM_FILLING.md`).
 - `author-todo.md` (section 2).
 - Finally run the version check: `python3 tools/versioning/version_check.py <project>
   --submission <submission file>` (see `method/VERSIONING.md`).

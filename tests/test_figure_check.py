@@ -177,3 +177,26 @@ def test_table_rules_alone_are_not_a_figure_for_caption(tmp_path):
     sh.commit()
     red, _, _ = run_check(d, tmp_path)
     assert any("no figure was found" in x for x in red), red
+
+
+def pages_with_last_line_at(last_y, footer):
+    """Four pages set down to y=780; the last body line of page 3 sits at last_y instead."""
+    d = fitz.open()
+    s = body_line()
+    for n in range(4):
+        p = d.new_page(width=595, height=842)
+        for y in range(480, 781, 15):
+            p.insert_text((X0, y), s, fontsize=11)
+        if n == 2:
+            p.insert_text((X0 + 180, last_y), "use a respirator, not a dust mask", fontsize=11)
+        if footer:
+            p.insert_text((290, 815), str(n + 1), fontsize=11)
+    return d
+
+
+@pytest.mark.parametrize("footer", [False, True])
+def test_body_text_below_the_text_block_is_red(tmp_path, footer):
+    red, _, _ = run_check(pages_with_last_line_at(825, footer), tmp_path)
+    assert any("below the text block" in x and x.startswith("p.3") for x in red), red
+    red, warn, _ = run_check(pages_with_last_line_at(780, footer), tmp_path)
+    assert not any("below the text block" in x for x in red + warn), red + warn

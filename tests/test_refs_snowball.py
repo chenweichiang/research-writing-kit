@@ -238,3 +238,25 @@ def test_other_hosts_get_a_single_try(sb, monkeypatch):
     with pytest.raises(urllib.error.HTTPError):
         sb.s2_open(sb.urllib.request.Request("https://api.openalex.org/works"), 5)
     assert len(calls) == 1
+
+
+def test_openalex_without_a_key_keeps_the_first_page_and_says_so(sb, monkeypatch, capsys):
+    """OpenAlex answers 401 from the second page on when no key is set."""
+    class Paged(Net):
+        def __call__(self, url, email):
+            if "cites:" in url and "cursor=%2A" not in url:
+                raise http_err(url, 401)
+            data = super().__call__(url, email)
+            if "cites:" in url:
+                data["meta"]["next_cursor"] = "abc"
+            return data
+    out, err = run_main(sb, monkeypatch, capsys, Paged(oa="ok"))
+    assert "Shared Paper" in out
+    assert "OPENALEX_API_KEY" in err and "got 1 rows" in err
+
+
+def test_openalex_401_on_the_first_page_is_not_called_paging(sb, monkeypatch):
+    def refuse(url, email):
+        raise http_err(url, 401)
+    monkeypatch.setattr(sb, "http_json", refuse)
+    assert sb.forward_oa("https://openalex.org/W1", SEED, 50, "") == ([], "http 401")

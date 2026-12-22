@@ -42,6 +42,8 @@ Semantic Scholar calls are spaced at least 1.05 s apart (the keyed introductory 
 Gotchas: OpenAlex 429 = daily quota wall (resets midnight UTC). forward falls
     back to Semantic Scholar automatically (fewer fields; seed_hits still works);
     backward/related need OpenAlex itself — on 429 report "quota", never "no results".
+    Without OPENALEX_API_KEY OpenAlex answers 401 past the first 200 records of a query: the
+    first page is kept and the run is listed as incomplete.
 """
 import argparse
 import csv
@@ -146,6 +148,10 @@ def http_json(url, email):
         return json.loads(r.read())
 
 
+OA_PAGING = ("OpenAlex gives only the first page (200 records) without a key: set OPENALEX_API_KEY "
+             "(free account) for the rest")
+
+
 def oa_get(url, email, retries=2):
     for i in range(retries + 1):
         try:
@@ -156,6 +162,8 @@ def oa_get(url, email, retries=2):
                     time.sleep(3 * (i + 1))
                     continue
                 return None, "429"
+            if e.code == 401 and "cursor=" in url and "cursor=%2A" not in url and "cursor=*" not in url:
+                return None, OA_PAGING
             return None, f"http {e.code}"
         except Exception as e:  # noqa: BLE001
             if i < retries:

@@ -102,3 +102,56 @@ def test_md_prose_multi_key_citation_is_fast():
     t = time.monotonic()
     mp.strip_markup("[@a" + " ; @a" * 40 + " x")  # unterminated: used to backtrack exponentially
     assert time.monotonic() - t < 2
+
+
+def _scan(tmp_path, text, ext):
+    f = tmp_path / ("draft" + ext)
+    f.write_text(text, encoding="utf-8")
+    return load_tool("claims/uncited_claims_scan.py").scan(str(f))
+
+
+def _open(tmp_path, text, ext):
+    return sum(not f["waived"] for f in _scan(tmp_path, text, ext)["findings"])
+
+
+def test_uncited_typst_comments_and_waiver(tmp_path):
+    """Typst comments are not delivered prose; the // of a URL is not a comment."""
+    assert _open(tmp_path, "這段沒有宣稱而已。 // 舊稿：提升 90 倍\n/* 首次發現\n提升 80 倍 */\n", ".typ") == 0
+    assert _open(tmp_path, "見 https://example.org/a 的紀錄，成效提升 3 倍。\n", ".typ") == 1
+    assert _open(tmp_path, "成效提升 3 倍。 // uncited-ok: own data a.csv\n", ".typ") == 0
+    assert _open(tmp_path, "成效提升 3 倍，見 https://uncited-ok: x\n", ".md") == 1, "a URL is not a waiver"
+
+
+def test_uncited_percent_sign_is_a_comment_only_in_latex(tmp_path):
+    text = "超過 70% 的受試者同意，這是首次發現。另有研究指出效果提升 3 倍。\n"
+    for ext in (".md", ".qmd", ".typ", ".txt"):
+        assert _open(tmp_path, text, ext) == 2, ext
+    for ext in (".tex", ".ltx"):
+        assert _open(tmp_path, "這段沒有宣稱而已。% 舊稿：提升 90 倍，首次發現\n", ext) == 0, ext
+
+
+def test_uncited_recognises_full_width_and_narrative_citations(tmp_path):
+    cited = ["效果提升 3 倍（Chen，2021）。", "效果提升 3 倍（Chen et al., 2021）。",
+             "效果提升 3 倍（陳，2026）。", "王小明（2020）發現效果提升 3 倍。",
+             "王小明與李大華（2020）發現效果提升 3 倍。", "王小明等人（2020）發現效果提升 3 倍。",
+             "Chen（2021）發現效果提升 3 倍。", "Chen 等人（2021）發現效果提升 3 倍。",
+             "教育部（2020）統計，人數增加 3 倍。"]
+    for s in cited:
+        assert _scan(tmp_path, s + "\n", ".md")["stats"]["cited"] == 1, s
+    s = "效果提升 3 倍 #cite(<chen2021>, supplement: [p. 5])。\n"
+    assert _scan(tmp_path, s, ".typ")["stats"]["cited"] == 1
+    for s in ("第三屆雙年展（2020）的觀眾增加 3 倍。", "作品〈光〉（2020）的觀眾增加 3 倍。",
+              "觀眾增加 3 倍（詳見下節）。", "觀眾在展期內（2020 年 5 月）增加 3 倍。"):
+        assert _scan(tmp_path, s + "\n", ".md")["stats"]["cited"] == 0, s
+
+
+def test_uncited_dimensions_and_first_author_are_not_claims(tmp_path):
+    for s in ("The first author checked every formula by hand.",
+              "The window measures 600 × 800 pixels in total.",
+              "每張輸出為 3000 × 3000 像素的影像檔案。",
+              "ORCID 0000-0002-1825-009X belongs to the author."):
+        assert _open(tmp_path, s + "\n", ".md") == 0, s
+    for s in ("This is the first system to do so in the field.",
+              "The method was 3 × faster than the baseline here.",
+              "It ran 2.5x faster than the older version did.", "成效提升為原本的 3 倍左右。"):
+        assert _open(tmp_path, s + "\n", ".md") == 1, s

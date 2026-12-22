@@ -107,12 +107,18 @@ Checks four things a human rereading their own letter will miss: every point ans
 every ACCEPT/PARTIAL mapped to a real location; every DECLINE carrying evidence; no
 orphan point numbers (the classic renumbering slip). Non-zero exit = not ready to send.
 
+Scan the letter and the revised passages for text an AI session left behind
+(`python3 tools/residue/ai_residue_scan.py rebuttal/response-letter.md`), and, in Taiwan
+Mandarin, for non-local terms (`python3 tools/zh-tw/zh_localize.py <file>`). An editor who
+finds "Here is the revised response" at the top of a letter stops reading it as yours.
+
 ## Deliverables
 
 - the response letter (or the venue's required format)
 - the revision table, if the venue asks for one
 - **clean** manuscript, plus a **marked** one where required
-  (`latexdiff old.tex new.tex > diff.tex`, or tracked changes in Word). Check that
+  (`latexdiff old.tex new.tex > diff.tex`, then compile `diff.tex` with the engine the
+  manuscript uses, `xelatex` or `tectonic` for CJK; or tracked changes in Word). Check that
   `latexdiff` is installed before promising a marked PDF (`which latexdiff`; it ships with
   TeX Live and is in Homebrew), and ask before installing it. Without it: Word manuscripts
   use tracked changes, and two `.docx` versions can be compared with

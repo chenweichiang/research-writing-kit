@@ -2,7 +2,7 @@
 
 [![版本](https://img.shields.io/github/v/tag/chenweichiang/research-writing-kit?label=version&sort=semver&color=blue)](https://github.com/chenweichiang/research-writing-kit/tags) [![最近更新](https://img.shields.io/github/last-commit/chenweichiang/research-writing-kit/main?label=updated&color=green)](https://github.com/chenweichiang/research-writing-kit/commits/main) [![程式 MIT](https://img.shields.io/badge/code-MIT-lightgrey)](LICENSE) [![文件 CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-lightgrey)](LICENSE-DOCS)
 
-**版本 `v1.15.0`**（2026-12-18）· 專案頁：<https://course.interaction.tw/research-writing-kit/>
+**版本 `v1.16.0`**（2026-12-22）· 專案頁：<https://course.interaction.tw/research-writing-kit/>
 
 **English → [README.en.md](README.en.md)**
 
@@ -85,7 +85,7 @@ field, language, and target journals. See `CLAUDE.md` (the installer) and `metho
 | 「稿裡的數字跟分析結果對得上嗎？」 | 數字帳本勾稽：每個數字回溯到產生它的運算；改數字先更帳本再改稿，回歸檢查擋舊值復發 | `/doc-regress` §3.5 |
 | 「把這篇排成投稿 PDF」「中文 PDF」 | 依場域模板排版；第二語言稿連同回譯稿成對交付 | `/build-pdf` |
 | 「投出去之前還缺哪些聲明？」 | 投稿聲明六件套：AI 使用揭露／研究倫理／資料可得性／作者貢獻／利益衝突／預註冊 | `/co-author` Phase 6-2a、`/paper-review` 第 7 項 |
-| 「交出去前全部跑一遍」 | 全套潤修：引用查驗→校對→母語潤稿→去 AI 味→去過度宣稱→在地用語→回歸→出新版號 PDF，依序跑完、最後一次回報 | `/co-author`〈全套潤修〉 |
+| 「交出去前全部跑一遍」 | 全套潤修：引用查驗→圖表有沒有用對→審查人看不看得懂→校對→母語潤稿→去 AI 味→去過度宣稱→在地用語→回歸→出新版號 PDF，依序跑完、最後一次回報 | `/co-author`〈全套潤修〉 |
 | 「這個期刊准不准用 AI 寫？AI 畫的圖能放嗎？」 | 各出版社生成式 AI 規定對照（附查閱日，每案重讀原文）；場域不准 AI 起草時先攤給你選，聲明照實寫 | `method/AI_DISCLOSURE.md`、`/co-author` Phase 1.5 |
 | 「這個題目值得寫成全文嗎？」 | 貢獻閘門：乾淨審稿人以該場域編輯的眼光判斷，五選一：寫全文／縮成短文或海報／換場域／先補資料／不值得寫 | `/co-author` Phase 1.5、`clean-reviewer` |
 | 「這是合作者主筆的稿，改完要對得回原稿」 | 原檔不改、改動寫成潤稿層；新稿逐句比對原稿與對方回覆，指不回來源的方法與數字標紅 | `method/COLLABORATION.md` → `tools/collab/source_trace.py` |
@@ -97,7 +97,9 @@ field, language, and target journals. See `CLAUDE.md` (the installer) and `metho
 | 「這篇投哪裡比較好？」 | 場域比較表：至少三個候選（含一個保底），每格取自當年度官方頁或索引並附查閱日，查不到就寫查不到，不估錄取率與審查時間；表下給一個建議，選擇權在你 | `/co-author` Phase 1.5 |
 | 「合作者改完傳回來，沒開追蹤修訂」 | 拿你寄出的那份逐段比對，列出改了、加了、刪了、搬了哪裡，再逐條寫回源檔 | `method/COLLABORATION.md` → `tools/collab/docx_diff.py` |
 | 「要找第二位編碼者算一致性」 | 把 codebook 與作答做成一個離線判讀網頁給編碼者，匯出後轉回編碼表、算每個代碼的 kappa；網頁含受試者作答，不上網 | `method/COLLABORATION.md` → `tools/collab/coding_pack.py` |
+| 「期刊找我審稿」「學生的計畫書幫我改」 | 先查該刊准不准審查人用 AI；審查意見白話精簡、不透露身分；學生稿用兩色批改：紅字照改、黃底紅字要他自己想 | `/paper-review` → `method/REVIEWING.md` |
 | 「能投了嗎？還差什麼？」「截止是我這裡幾點？」 | 就緒判讀：重讀官方頁、截止時間換成你的時區、硬性規定逐條量、評分交乾淨審稿人；分成硬性規定、擋件項目、只有你能做的事、時程四段回報 | `/submit` → `tools/submit/deadline.py` |
+| 「申請網站我登入好了，幫我填」「換成新版的檔」 | 你登入，它照欄位清單填、存檔、重新載入讀回來比對；換檔後下載回來比雜湊值。送出、聲明、簽名、付款由你做 | `/submit` → `method/FORM_FILLING.md` |
 | 「做成 Word 給我」「格式跟官方範本一樣嗎？」「匿名有沒有漏？」 | 從源檔建 Word 並回轉比對、用 Word 算字數、對範本逐項比格式、雙盲匿名檢查；作者待辦另放一檔，不留在交付檔裡 | `/submit` → `tools/submit/` |
 | 「我送出了，幫我收尾」 | 找確認信、寫送件紀錄、投稿台帳改成已投、放榜日進行事曆、主版號加一並打 tag | `/submit` 第 6 節 |
 
@@ -129,7 +131,7 @@ field, language, and target journals. See `CLAUDE.md` (the installer) and `metho
 |------|------|
 | `CLAUDE.md` | 安裝器：你的 Claude 讀這個來訪談你、生成你的專屬設定。 |
 | `NOTICE.md` | 分享條件與第三方資料授權。 |
-| `method/` | 方法本體十二份（英文）：`PHILOSOPHY.md`（心法）、`IRON-RULES.md`（鐵則）、`WORKFLOW.md`（Phase 0 到 8 的完整流程，含 5.5 母語潤稿）、`ARGUMENTATION.md`（論證工法，內部診斷用）、`RIGOR_PROCESS.md`（從文獻到報告的十三階段嚴謹流程）、`METHOD_DECISION.md`（研究方法決策程序與報告準則）、`METHOD_CARDS.md`（38 張研究方法分析卡，含決策索引與條件警訊）、`VERSIONING.md`（版號、CHANGELOG、交付資料夾）、`COLLABORATION.md`（合作者稿與多人計畫書）、`COMPRESSION.md`（超頁超字的壓縮程序）、`AI_DISCLOSURE.md`（各出版社生成式 AI 規定與聲明寫法）、`AI_RESIDUE.md`（AI 留在稿件裡的字怎麼查）。 |
+| `method/` | 方法本體十四份（英文）：`PHILOSOPHY.md`（心法）、`IRON-RULES.md`（鐵則）、`WORKFLOW.md`（Phase 0 到 8 的完整流程，含 5.5 母語潤稿）、`ARGUMENTATION.md`（論證工法，內部診斷用）、`RIGOR_PROCESS.md`（從文獻到報告的十三階段嚴謹流程）、`METHOD_DECISION.md`（研究方法決策程序與報告準則）、`METHOD_CARDS.md`（38 張研究方法分析卡，含決策索引與條件警訊）、`VERSIONING.md`（版號、CHANGELOG、交付資料夾）、`COLLABORATION.md`（合作者稿與多人計畫書）、`COMPRESSION.md`（超頁超字的壓縮程序）、`AI_DISCLOSURE.md`（各出版社生成式 AI 規定與聲明寫法）、`AI_RESIDUE.md`（AI 留在稿件裡的字怎麼查）、`REVIEWING.md`（審別人的稿、改學生的稿）、`FORM_FILLING.md`（你登入後代填線上系統，送出鍵留給你）。 |
 | `skills/` | 八個 skill 範本（見下表）。 |
 | `agents/` | 五個 subagent 範本（見下表）。 |
 | `tools/` | 四十四支本機腳本＋共用模組＋輔助檔＋模板（見下表），說明在 `tools/README.md`。 |
@@ -184,7 +186,7 @@ field, language, and target journals. See `CLAUDE.md` (the installer) and `metho
 | `register/register_profile.py` | 母語潤稿的偏離清單（中英文）：哪些特徵落在同領域論文 p10–p90 區間外、該往哪個方向移，並依行號範圍給上下限，免得潤過頭跑到另一端 | 自備語料；英文句法層另需 `biber_diag.py` 的環境（沒有就 `--no-biber`） |
 | `register/polish_check.py` | 潤稿改動清單套進稿子之前的檢查：數字、引用、引文與鎖定術語不得變動，字數增幅不超過預算，不得新增禁用寫法，語域特徵不得往錯的方向移；全部通過才用 `--apply` 寫回。改動清單只當資料讀，不執行 | 不用 |
 | `figures/figure_a11y.py` | 圖表色覺可及性：三種色盲模擬＋灰階對比，寫出模擬圖供目檢 | `pip install numpy pillow`（PDF 另需 `pymupdf`） |
-| `figures/figure_check.py` | 排好的 PDF 圖表機械檢查：圖說編號跳號重號、正文提到的圖表有沒有圖說（跨行與複數引用都認）、圖超出版心（黃）或頁面（紅）、向量圖內字太小、點陣圖縮到字看不清（由等效 dpi 推估字級）；每張圖裁成 PNG 供目檢 | `pip install pymupdf` |
+| `figures/figure_check.py` | 排好的 PDF 圖表機械檢查：圖說編號跳號重號、正文提到的圖表有沒有圖說（跨行與複數引用都認）、圖超出版心（黃）或頁面（紅）、正文跑出版心下緣（紅，多半是不能跨頁的長表格）、向量圖內字太小、點陣圖縮到字看不清（由等效 dpi 推估字級）；每張圖裁成 PNG 供目檢 | `pip install pymupdf` |
 | `refs/pdf_fetch.py` | 取檔分三層：OA 源（增補 Europe PMC／CORE／OpenAIRE）→ 模擬瀏覽器連線的 HTTP 用戶端（curl_cffi）→ 你電腦上的 Chrome（持久 profile，用你自己的存取權）。ACM／Wiley／SAGE／AIP／Elsevier 這類會擋程式連線的出版社頁面，要到最後一層才打得開。瀏覽器層每篇之間暫停、單次最多 100 篇，不會替你點「確認你是人類」；出版社條款允許為自己的研究下載單篇，不允許大量下載。拿不到的一律分類成 `PAYWALL`／`CAPTCHA`／`NO-LINK`；沒有 DOI 的條目讀 arXiv `eprint`，再不行以標題在 arXiv／OpenAlex 精確比對，只有專書才交回人工 | `pip install curl_cffi patchright`（沒裝則退回 stdlib＋OA 源） |
 | `refs/snowball.py` | 引用滾雪球：誰引用了這篇／這篇引了誰／相近研究，多種子聚合排序；OpenAlex、Semantic Scholar、OpenCitations 三個來源合併去重，每列標明來源 | 不用（需網路） |
 | `refs/retraction_scan.py` | 撤稿掃描：`.bib` 或 DOI 清單對 Crossref 更新關係＋OpenAlex `is_retracted` 雙源查核；無 DOI 條目另列不算已掃 | 不用（需網路） |
@@ -192,7 +194,7 @@ field, language, and target journals. See `CLAUDE.md` (the installer) and `metho
 | `refs/missing_refs.py` | 缺件清單：書目裡還沒有 PDF 的條目，先扣掉你自己文獻庫已有的（年份＋第一作者姓＋標題相似度三道關卡），剩下的才列 DOI／網址／ISBN 給你下載；資料夾裡已經有的檔也重驗一次內容，可疑的寫進 `_check_present.md`，只標記不搬也不刪（`--no-check-present` 關掉） | 不用（驗內容需 `pdftotext`） |
 | `refs/inbox_ingest.py` | 下載匣收件：把你手動下載的 PDF 比對缺件、驗內容、改名歸檔，可順手複製進文獻庫；只把歸檔成功的來源檔移到垃圾桶，不刪除 | 驗內容需 `pdftotext`（`brew install poppler`） |
 | `refs/refs_common.py` | 共用模組：BibTeX 解析、三道關卡比對、PDF 內容驗證，上面兩支靠它；比對前先做 NFKC 正規化並接回連字，中文標題直接比字串，首頁 arXiv 年份比書目晚兩年以上就降成 `LOW-CONFIDENCE`；不直接執行 | 不用（裝了 OpenCC 會順手做簡繁轉換再比對） |
-| `claims/uncited_claims_scan.py` | 沒掛引用的量化／因果／最高級宣稱（`.md`／`.tex`／`.qmd`，中英文都適用）；逐筆裁決後可加豁免註記 | 不用 |
+| `claims/uncited_claims_scan.py` | 沒掛引用的量化／因果／最高級宣稱（`.md`／`.tex`／`.qmd`／`.typ`，中英文都適用）；逐筆裁決後可加豁免註記 | 不用 |
 | `claims/overclaim_lint.py` | 過度宣稱候選（絕對化／程度誇大／證據強度／最高級，中英雙語詞表）；另抓兩類：「就作者所知／尚無研究」這類「沒人做過」的宣稱（旁邊有引註也照報，因為撐得起它的是檢索留痕，不是引註），以及引用要點、辦法、指引卻沒標年份的官方文件；只報不改，每筆人判「資料撐不撐得起」 | 不用 |
 | `residue/ai_residue_scan.py` | AI 留在稿件裡的字：聊天回覆句（「您說得對」「以下是修改後的版本」）、ChatGPT 引用標記（oaicite、turn0search0）、沒填的佔位符、「（已修改）」這類註記、排版後殘留的 Markdown 符號、看不見的字元；中英文都掃，源檔與 PDF、Word 都讀；`--added-from` 只看這一輪新增的行；引述模型輸出的句子可逐行豁免 | 不用（讀 PDF 需 poppler） |
 | `method/method_decision_check.py` | 方法決策備忘錄的格式閘門：有沒有真的比對過同類研究、每個宣稱有沒有對應的方法支撐；不判斷方法選得對不對 | 不用 |
@@ -315,7 +317,7 @@ field, language, and target journals. See `CLAUDE.md` (the installer) and `metho
 |------|----------|----------|
 | Crossref | `retraction_scan.py`（撤稿更新關係）、`verify-citations` DOI／書目查驗 | 只送 DOI |
 | doi.org（doiRA） | `verify-citations`：Crossref 查無的 DOI 改問是哪個機構註冊的（例如華藝） | 只送 DOI |
-| OpenAlex | `retraction_scan.py`（`is_retracted`）、`snowball.py`、`lit_map.py`、無 DOI 條目的標題補查（可選免費金鑰 `OPENALEX_API_KEY`：沒設每天 $0.10 額度、設了 $1，標題搜尋一次 $0.001、DOI 單筆免費） | DOI 或標題 |
+| OpenAlex | `retraction_scan.py`（`is_retracted`）、`snowball.py`、`lit_map.py`、無 DOI 條目的標題補查（可選免費金鑰 `OPENALEX_API_KEY`：沒設每天 $0.10 額度、每次查詢只給前 200 筆；設了 $1，標題搜尋一次 $0.001、DOI 單筆免費） | DOI 或標題 |
 | Semantic Scholar | `snowball.py` 後備線、引用補查（可選免費金鑰 `S2_API_KEY`：沒設走大家共用的額度，常被擠滿） | DOI 或標題 |
 | OpenCitations | `snowball.py` 的第二個引用來源（向前、向後；資料 CC0，免金鑰） | 只送 DOI |
 | Europe PMC／CORE／OpenAIRE | `pdf_fetch.py` 的 OA 源（CORE 需免費金鑰 `CORE_API_KEY`，沒設就跳過） | DOI |

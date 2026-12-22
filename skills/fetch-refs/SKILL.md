@@ -257,7 +257,9 @@ python3 tools/refs/snowball.py --bib references.bib --direction forward --limit 
 
 - Primary source OpenAlex; on 429 (daily quota, resets midnight UTC) forward falls
   back to Semantic Scholar automatically. backward/related need OpenAlex itself:
-  a 429 there means **quota, not "no results"**; rerun after the reset.
+  a 429 there means **quota, not "no results"**; rerun after the reset. Without a key
+  OpenAlex returns only the first 200 records of a query (401 after that): for a larger
+  `--limit`, set `OPENALEX_API_KEY` (a free account); otherwise the run says it is incomplete.
 - forward and backward also query **OpenCitations** (keyless, open CC0 citation data),
   independently of OpenAlex, so one source failing does not hide the other. It returns
   DOIs only: rows that only OpenCitations knows have an empty title. The `sources`

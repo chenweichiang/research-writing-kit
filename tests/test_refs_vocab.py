@@ -338,3 +338,24 @@ def test_retraction_scan_crossref_retries_a_timeout(monkeypatch):
         return a
     monkeypatch.setattr(rs, "get_json", fake)
     assert rs.crossref_work("10.1000/x", "ua", "")[1] == ""
+
+
+def test_lit_map_without_a_key_uses_the_first_page(monkeypatch, capsys):
+    """OpenAlex answers 401 from the second page on when no key is set."""
+    lm = load_tool("refs/lit_map.py")
+    calls = []
+
+    def fake_get(url, email):
+        calls.append(url)
+        if len(calls) == 1:
+            return {"results": [{"id": "W1"}], "meta": {"next_cursor": "abc"}}
+        raise urllib.error.HTTPError(url, 401, "err", {}, None)
+    monkeypatch.setattr(lm, "get", fake_get)
+    assert lm.fetch_query("topic", None, None, 400, "you@example.org") == [{"id": "W1"}]
+    assert "OPENALEX_API_KEY" in capsys.readouterr().err
+
+    def refuse(url, email):
+        raise urllib.error.HTTPError(url, 401, "err", {}, None)
+    monkeypatch.setattr(lm, "get", refuse)
+    with pytest.raises(urllib.error.HTTPError):
+        lm.fetch_query("topic", None, None, 400, "you@example.org")

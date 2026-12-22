@@ -3,6 +3,25 @@
 版號採語意化版本（主版號．次版號．修訂號）：次版號加一表示方法、skill 或工具有新增或行為改變，修訂號加一表示只改文字、詞表或修正。
 Versions follow semantic versioning (major.minor.patch): a minor bump adds or changes a method, skill or tool; a patch bump changes only wording, term tables or fixes.
 
+## v1.16.0（2026-12-22）
+
+- 新增 `method/REVIEWING.md`：審別人的稿（先查該場域准不准審查人用 AI、保密、意見表怎麼寫、交出前檢查匿名）與改學生的稿（紅字照改、黃底紅字要學生自己想）。`paper-review` 遇到這兩種稿件會先讀它。
+  New `method/REVIEWING.md`: reviewing someone else's manuscript (first whether the venue lets reviewers use AI, then confidentiality, the review form and an anonymity check before it goes out) and marking up a student's draft (red to change as shown, red on yellow for the student to think about). `paper-review` reads it first for both.
+- 新增 `method/FORM_FILLING.md`：作者登入線上系統後，可以請 Claude 填欄位、換檔案；填完重新載入讀回來比對，換檔後下載回來比雜湊值。送出、聲明、簽名、付款仍然只由作者做。`submit` 的鐵則 4 跟著改寫。
+  New `method/FORM_FILLING.md`: once the author has logged in to a submission system, Claude can fill in fields and replace files on request, reading the values back after a reload and comparing the hash of a replaced file. Submitting, declarations, signing and paying remain the author's. Iron rule 4 of `submit` is rewritten to match.
+- 全套潤修從八關增為十關：引用查驗之後先查圖表有沒有用對，再由沒看過稿子的審稿人列出該領域審查人看不懂的詞，然後才校對與潤稿。
+  The full polish grows from eight stages to ten: after the citations come a check that every figure is the right one, and a clean reviewer's list of terms a reviewer in the field would not understand; proofreading and polishing follow.
+- `figure_check.py` 新增一項：正文跑出版心下緣時報紅，多半是比一頁高又不能跨頁的表格。
+  `figure_check.py` gains a check: body text running below the text block is red, usually a table taller than a page that is not allowed to break.
+- `uncited_claims_scan.py` 支援 Typst（註解、`#cite()`、`//` 豁免註記），認得全形括號與敘述式的中文引用（「王小明（2020）」「教育部（2020）」），不再把尺寸（600 × 800）、ORCID 與 "the first author" 當成宣稱；`.ltx` 比照 LaTeX。
+  `uncited_claims_scan.py` reads Typst (comments, `#cite()`, `//` waivers), recognises full-width and narrative Chinese citations, and no longer takes dimensions (600 × 800), ORCIDs or "the first author" for claims; `.ltx` is treated as LaTeX.
+- `register_profile.py` 的 `--lines` 寫錯時會說明格式；之前「40-」會默默只量第 40 行。
+  `register_profile.py` explains the format when `--lines` is malformed; "40-" used to measure line 40 only, without a word.
+- `snowball.py` 與 `lit_map.py`：OpenAlex 沒有金鑰時，每次查詢只給前 200 筆，之後回 401。現在會保留第一頁並說明結果不完整、要設 `OPENALEX_API_KEY`；`lit_map.py` 之前會直接中斷。
+  `snowball.py` and `lit_map.py`: without a key OpenAlex gives only the first 200 records of a query and answers 401 after that. The first page is now kept, and the run says it is incomplete and that `OPENALEX_API_KEY` is needed; `lit_map.py` used to stop with an error.
+- 文字：`verify-citations` 補 Typst 的三種引用寫法與「沒有引用鍵」的稿怎麼查；`rebuttal` 寄出前加掃 AI 殘留；`AI_DISCLOSURE.md` 的 Elsevier 一列照 2026 年 12 月的官方頁改寫（舊引句已不在頁上）。
+  Text: `verify-citations` covers Typst's three citation forms and drafts without citation keys; `rebuttal` scans the letter for AI residue before it is sent; the Elsevier row of `AI_DISCLOSURE.md` follows the December 2026 page (the sentence quoted before is no longer there).
+
 ## v1.15.0（2026-12-18）
 
 - 新增 `tools/residue/ai_residue_scan.py` 與 `method/AI_RESIDUE.md`：找出 AI 留在稿件裡、本來就不屬於稿件的字，例如「您說得對」「以下是修改後的版本」、ChatGPT 的引用標記（oaicite、turn0search0）、沒填的佔位符、「（已修改）」這類註記、排版後殘留的 Markdown 符號、看不見的字元。中英文都掃，讀 Markdown、Typst、LaTeX、Word 與 PDF；`--added-from` 只看某個版本之後新增的行；引述模型輸出的句子可以逐行豁免。

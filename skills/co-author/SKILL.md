@@ -73,21 +73,23 @@ stage**, and report once at the end. The order has reasons; do not swap stages.
 | # | Stage | Chinese draft | English draft | Why here |
 |---|---|---|---|---|
 | 1 | Citations | `verify-citations` on the whole draft + `tools/refs/retraction_scan.py` + `tools/claims/uncited_claims_scan.py` (Phase 6-1-0, 6-1a) | same | content errors first, or the polish has to be redone |
-| 2 | Proofreading | `paper-review` layers 1-2 (typos and punctuation, internal-wording grep, AI residue with `tools/residue/ai_residue_scan.py`, `tools/zh-tw/zh_gloss_scan.py --en` for English inside Chinese prose, semantic proofreading) | layers 1-2 (grammar checker, `tools/en/lt_check.sh`, AI residue) | typos disturb the later judgments |
-| 3 | Native polish | Phase 5.5, `zh-tw-native-editor` | Phase 5.5, `en-native-editor` | get the language right first |
-| 4 | De-AI | `voice_lint.py --paper` + `zh_ai_style.py` (contrast total) | `ai_style_diag.py --gate` + `de-cadencing-scholar` | polish before rhythm; the other way round, the polish undoes the de-cadencing |
-| 5 | Overclaims | `tools/claims/overclaim_lint.py`, each hit adjudicated | same, `--lang en` | polishing and de-AI can both strengthen the wording |
-| 6 | Localization (zh-TW addon) | `tools/zh-tw/zh_localize.py` | the Chinese back-translation only | every earlier rewrite can bring in non-local terms, so scan last |
-| 7 | Regression | `doc-regress` (incl. R6 internal wording) + `register_profile.py` before and after; a co-author's manuscript adds `tools/collab/source_trace.py --gate` | same | confirm stages 1-6 broke no load-bearing string, number or citation |
-| 8 | New versioned PDF | `method/VERSIONING.md`: decide the number (wording only: patch; stage 1 changed content: minor) → CHANGELOG → build → `version_check.py` (also scans the delivered files for AI residue; FAIL blocks) → `tools/figures/figure_check.py` | same; rebuild the back-translation PDF | the delivered file and the record must agree |
+| 2 | Right figures | For every figure and table: the picture, its caption and the text describe the same work or data (check against the original file, not the file name); it sits near its first mention; numbering and references agree. Crop with `tools/figures/figure_check.py --out` and look at each crop | same | a wrong figure is a content error, and swapping one moves the layout |
+| 3 | Understandable | `clean-reviewer`, given only the draft and the venue, reads as a reviewer from the field who does not know this topic and lists words and sentences that are unclear, open to misreading or borrowed from another field (title, abstract and headings first). Replace coined and cross-field terms with the field's own, or define them once in place. Terms settled in `ADJUDICATED.md` stay | same | vocabulary has to be settled before sentences are polished |
+| 4 | Proofreading | `paper-review` layers 1-2 (typos and punctuation, internal-wording grep, AI residue with `tools/residue/ai_residue_scan.py`, `tools/zh-tw/zh_gloss_scan.py --en` for English inside Chinese prose, semantic proofreading) | layers 1-2 (grammar checker, `tools/en/lt_check.sh`, AI residue) | typos disturb the later judgments |
+| 5 | Native polish | Phase 5.5, `zh-tw-native-editor` | Phase 5.5, `en-native-editor` | get the language right first |
+| 6 | De-AI | `voice_lint.py --paper` + `zh_ai_style.py` (contrast total) | `ai_style_diag.py --gate` + `de-cadencing-scholar` | polish before rhythm; the other way round, the polish undoes the de-cadencing |
+| 7 | Overclaims | `tools/claims/overclaim_lint.py`, each hit adjudicated | same, `--lang en` | polishing and de-AI can both strengthen the wording |
+| 8 | Localization (zh-TW addon) | `tools/zh-tw/zh_localize.py` | the Chinese back-translation only | every earlier rewrite can bring in non-local terms, so scan last |
+| 9 | Regression | `doc-regress` (incl. R6 internal wording) + `register_profile.py` before and after; a co-author's manuscript adds `tools/collab/source_trace.py --gate` | same | confirm the earlier stages broke no load-bearing string, number or citation |
+| 10 | New versioned PDF | `method/VERSIONING.md`: decide the number (wording only: patch; stages 1-2 changed content: minor) → CHANGELOG → build → `version_check.py` (also scans the delivered files for AI residue; FAIL blocks) → `tools/figures/figure_check.py`, then page through once to see that no figure drifted away from its text | same; rebuild the back-translation PDF | the delivered file and the record must agree |
 
 - **Carry the author's standing preferences without being told** (the ones recorded in
   their CLAUDE.md and voice rules), and the field register for papers and proposals
   (Iron rule 5). Someone else's manuscript follows `method/COLLABORATION.md`: only the
   clearest deviations, every sentence traceable to the original.
 - **The report always gives**: the numbers per stage (citations passed and flagged,
-  typos fixed, polish items proposed and accepted, contrast total before and after,
-  overclaim dispositions, localization hits, regression FAIL / WARN), the new version
+  figures wrong or misplaced, unclear terms changed, typos fixed, polish items proposed
+  and accepted, contrast total before and after, overclaim dispositions, localization hits, regression FAIL / WARN), the new version
   and PDF path, and any stage that did not pass, with the reason. A stage that does not
   apply (no numbers ledger, say) is reported as "not applicable", never skipped silently.
 

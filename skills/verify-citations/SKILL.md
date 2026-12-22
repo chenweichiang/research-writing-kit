@@ -13,7 +13,7 @@ description: Check whether in-text citations are actually supported by the cited
 > Requires the reference PDFs (see `fetch-refs`). Never fabricate support.
 
 ## Input: feed the source file, not a converted one
-Work from the draft's **source** (`.md` / `.qmd` / hand-written `.tex`). ⚠️ Never feed
+Work from the draft's **source** (`.md` / `.qmd` / `.typ` / hand-written `.tex`). ⚠️ Never feed
 a `.tex` that pandoc produced from markdown: conversion flattens `[@key]` into literal
 "(Liu et al., 2023)" text and drops every `\cite{}`, so extraction finds 0 citations,
 exits clean, and the whole check *looks* like there was nothing to verify while none of
@@ -30,6 +30,15 @@ loses the marker. A real draft lost 15 of 47 cited works this way while the run 
 printed a clean count. **Reconcile before you trust the run:** the number of works you
 checked must equal the number of distinct `@key`s in the draft, and every key the draft
 cites but the `.bib` lacks is listed, never skipped.
+
+**Typst drafts** cite as `@key`, `@key[p. 5]` and `#cite(<key>, supplement: [p. 5])`. Collect
+all three forms, keep the supplement as the locator, and skip `//` and `/* */` comments.
+
+**Drafts with no citation keys** (references typed as "(Author, year)", common in
+proposals) are not drafts without citations. Give every reference a key in a `refs.bib`,
+work on a **copy** of the draft in which each "(Author, year)" is replaced by `[@key]`, and
+leave the real draft untouched. Then reconcile as above. Two works by one author in one
+year, and narrative citations that give only the year, are matched by hand.
 
 ## Iron rules
 1. **Per-clause attribution.** One sentence often carries several citations, each
